@@ -1,18 +1,18 @@
-/* ═══ SEROJA 2021 — logika dashboard ═══ */
+/* ═══ SEROJA 2021 — logika dashboard (redesign editorial) ═══ */
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 
 const VARS = {
-  sst:     { title: 'Sea Surface Temperature', id: 'SUHU PERMUKAAN LAUT (SST)', legend: 'Suhu Permukaan Laut', short: 'SST', unit: '°C', color: '#fb923c', cmap: 'Spectral_r', zrev: false },
-  mslp:    { title: 'Mean Sea Level Pressure', id: 'TEKANAN PERMUKAAN LAUT (MSLP)', legend: 'Tekanan Permukaan Laut', short: 'MSLP', unit: 'hPa', color: '#38bdf8', cmap: 'Viridis_r', zrev: true },
-  vort850: { title: 'Relative Vorticity 850 hPa', id: 'VORTISITAS RELATIF 850 HPA', legend: 'Vortisitas Relatif 850 hPa', short: 'Vort850', unit: '10⁻⁵ s⁻¹', color: '#ec4899', cmap: 'PuOr_r', zrev: true },
-  shear:   { title: 'Vertical Wind Shear (200–850 hPa)', id: 'GESER ANGIN VERTIKAL (200-850 HPA)', legend: 'Geser Angin Vertikal', short: 'Shear', unit: 'm/s', color: '#f59e0b', cmap: 'YlOrRd', zrev: false },
-  rh700:   { title: 'Relative Humidity 700 hPa', id: 'KELEMBAPAN RELATIF 700 HPA', legend: 'Kelembapan Relatif 700 hPa', short: 'RH700', unit: '%', color: '#34d399', cmap: 'YlGnBu', zrev: false }
+  sst:     { id: 'SUHU PERMUKAAN LAUT (SST)', legend: 'Suhu Permukaan Laut', short: 'SST', unit: '°C', color: '#fb923c', i18n: 'var.sst' },
+  mslp:    { id: 'TEKANAN PERMUKAAN LAUT (MSLP)', legend: 'Tekanan Permukaan Laut', short: 'MSLP', unit: 'hPa', color: '#38bdf8', i18n: 'var.mslp' },
+  vort850: { id: 'VORTISITAS RELATIF 850 HPA', legend: 'Vortisitas Relatif 850 hPa', short: 'Vort850', unit: '10⁻⁵ s⁻¹', color: '#ec4899', i18n: 'var.vort' },
+  shear:   { id: 'GESER ANGIN VERTIKAL (200-850 HPA)', legend: 'Geser Angin Vertikal', short: 'Shear', unit: 'm/s', color: '#a3e635', i18n: 'var.shear' },
+  rh700:   { id: 'KELEMBAPAN RELATIF 700 HPA', legend: 'Kelembapan Relatif 700 hPa', short: 'RH700', unit: '%', color: '#2dd4bf', i18n: 'var.rh' }
 };
 const PHASES4 = [
-  { t: 'Pra-Pembentukan & Bibit Siklon (Tropical Low)', s: 'Bibit / Tropical Low', c: '#38bdf8', i0: 0, i1: 6 },
-  { t: 'Penguatan Awal & Puncak Dampak di Wilayah NTT', s: 'Puncak Dampak NTT', c: '#2dd4bf', i0: 7, i1: 11 },
-  { t: 'Pergerakan ke Barat Daya di Samudra Hindia', s: 'Samudra Hindia', c: '#f43f5e', i0: 12, i1: 16 },
-  { t: 'Puncak Intensitas Lepas Pantai & Peluruhan Akhir', s: 'Landfall & Disipasi', c: '#fb923c', i0: 17, i1: 19 }
+  { c: '#38bdf8', i0: 0, i1: 6 },
+  { c: '#2dd4bf', i0: 7, i1: 11 },
+  { c: '#f43f5e', i0: 12, i1: 16 },
+  { c: '#fb923c', i0: 17, i1: 19 }
 ];
 const phaseIdx = i => PHASES4.findIndex(p => i >= p.i0 && i <= p.i1);
 function winStats(mode, varK, i0, i1) {
@@ -34,36 +34,109 @@ function winZ(mode, varK, i0, i1) {
   return { min, max, minI, maxI };
 }
 const fx = (x, d = 1) => (x === null || x === undefined || !isFinite(x) ? '—' : x.toFixed(d));
-const dt = i => D.days[i] ? D.days[i].short : '—';
-const M = (mode, v, a, b) => winStats(mode, v, a, b);
-
-let D = null, COAST = [], logo = null, logoOk = false;
-const S = { day: 0, var: 'sst', layer: 'aktual', render: 'smooth', ts: 'storm_following', playing: false, timer: null, climSmooth: true, climThr: 1.0, climWin: 7 };
+let D = null, SUM = null, COAST = [], logo = null, logoOk = false;
+const dt = i => (D && D.days[i] ? D.days[i].short : (SUM && SUM.labels[i] ? SUM.labels[i] : '—'));
+const S = { day: 0, var: 'sst', layer: 'aktual', render: 'smooth', ts: 'storm_following', playing: false, timer: null, thr2: false };
 let mapInit = false, topInit = false, botInit = false;
 
-/* ─── boot ─── */
+/* ─── tema dark / light ─── */
+const theme = () => document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+function PAL() {
+  return theme() === 'light' ? {
+    axis: '#64748B', grid: 'rgba(15,23,42,0.08)', plotBg: '#E8F0F8', land: 'rgba(226,232,240,',
+    coast: 'rgba(15,23,42,0.45)', hoverBg: '#FFFFFF', hoverFg: '#0F172A', tagBg: 'rgba(255,255,255,0.92)',
+    zero: 'rgba(15,23,42,0.25)', phase: 'rgba(15,23,42,0.14)', anno: 'rgba(255,255,255,0.88)',
+    dotRing: 'rgba(248,250,252,0.9)', future: 'rgba(15,23,42,0.18)', clim: 'rgba(71,85,105,0.55)'
+  } : {
+    axis: '#5F7FA3', grid: 'rgba(125,190,255,0.07)', plotBg: '#0A1E38', land: 'rgba(12,29,48,',
+    coast: 'rgba(230,244,255,0.35)', hoverBg: '#123054', hoverFg: '#EAF4FF', tagBg: 'rgba(7,21,39,0.9)',
+    zero: 'rgba(234,244,255,0.2)', phase: 'rgba(125,190,255,0.14)', anno: 'rgba(7,21,39,0.8)',
+    dotRing: 'rgba(7,21,39,0.9)', future: 'rgba(234,244,255,0.12)', clim: 'rgba(157,184,214,0.5)'
+  };
+}
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('seroja_theme', t); } catch (e) {}
+  if (D) { renderMap(); renderCharts(); }
+}
+
+/* ─── boot: summary instan → dataset penuh dengan progres ─── */
 async function boot() {
   bindUI();
+  I18N.apply();
+  syncLangButtons();
   try {
-    const [dr, cr] = await Promise.all([
-      fetch('./data_seroja_asli.json'),
-      fetch('./coastlines_era5.json').catch(() => null)
-    ]);
+    const r = await fetch('./summary.json');
+    if (r.ok) { SUM = await r.json(); renderSummary(SUM); buildTicks(SUM.labels); }
+  } catch (e) {}
+  loadData();
+}
+
+async function loadData() {
+  setLoadState('loading', 0);
+  try {
+    const crP = fetch('./coastlines_era5.json').catch(() => null);
+    const dr = await fetch('./data_seroja_asli.json');
     if (!dr.ok) throw new Error('HTTP ' + dr.status);
-    D = await dr.json();
+    const total = +dr.headers.get('Content-Length') || 0;
+    let buf;
+    if (dr.body && total) {
+      const reader = dr.body.getReader(), chunks = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); got += value.length;
+        setLoadState('loading', Math.min(99, Math.round(got / total * 100)));
+      }
+      const all = new Uint8Array(got);
+      let off = 0;
+      chunks.forEach(c => { all.set(c, off); off += c.length; });
+      buf = all.buffer;
+    } else {
+      buf = await dr.arrayBuffer();
+    }
+    setLoadState('loading', 100);
+    D = JSON.parse(new TextDecoder().decode(buf));
+    const cr = await crP;
     if (cr && cr.ok) COAST = (await cr.json()).map(seg => chaikin(seg, 2));
     buildMask();
     Intro.setTrack(D.track_40); Intro.setCoast(COAST);
     loadLogo();
-    buildTicks(); buildPhases(); buildStats(); buildEnso(); buildKesimpulan();
+    SUM = computeSummary();
+    renderSummary(SUM);
+    buildTicks(D.days.map(d => d.short));
+    buildEnso();
     $('#input-kelompok').value = localStorage.getItem('seroja_export_kelompok') || '';
     $('#input-matkul').value = localStorage.getItem('seroja_export_matkul') || '';
     updateAll();
     initTrackLayer();
-    $('#map-loading').classList.add('hidden');
+    setLoadState('done');
   } catch (e) {
-    $('#map-loading').innerHTML = 'Gagal memuat dataset (' + e.message + ').<br>Jalankan lewat server lokal, mis. <span class="mono">python -m http.server</span>.';
+    setLoadState('error', e.message);
   }
+}
+
+function setLoadState(state, val) {
+  $$('.load-box').forEach(box => {
+    const spin = box.querySelector('.spinner'), lbl = box.querySelector('.load-lbl'),
+      prog = box.querySelector('.load-prog'), pct = box.querySelector('.load-pct'), retry = box.querySelector('.btn-retry');
+    if (state === 'done') { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+    if (state === 'loading') {
+      if (spin) spin.style.display = '';
+      if (retry) retry.hidden = true;
+      if (prog) { prog.style.display = ''; prog.firstElementChild.style.width = (val || 0) + '%'; }
+      if (pct) { pct.style.display = ''; pct.textContent = (val || 0) + '%'; }
+      if (lbl) lbl.textContent = I18N.t(box.id === 'map-loading' ? 'load.map' : 'load.charts');
+    } else {
+      if (spin) spin.style.display = 'none';
+      if (prog) prog.style.display = 'none';
+      if (pct) pct.style.display = 'none';
+      if (retry) retry.hidden = false;
+      if (lbl) lbl.innerHTML = '<span class="load-err">' + I18N.t('load.fail') + ' (' + val + ').<br>' + I18N.t('load.hint') + '</span>';
+    }
+  });
 }
 
 function loadLogo() {
@@ -72,9 +145,87 @@ function loadLogo() {
   logo.src = './Logo IPB University.png';
 }
 
+/* ─── summary: angka instan & konsisten dengan dataset ─── */
+function computeSummary() {
+  const F = 'fixed_ntt', C = 'storm_following', trk = D.track_40;
+  let zmax = 0;
+  D.timeseries.storm_following.mslp.zscore.forEach(z => { if (z !== null && Math.abs(z) > Math.abs(zmax)) zmax = z; });
+  const sstWake = winStats(F, 'sst', 7, 16);
+  return {
+    labels: D.days.map(d => d.short),
+    kpi: { pres: Math.min(...trk.map(p => p.pres)), wind: +Math.max(...trk.map(p => p.wind)).toFixed(1), days: D.days.length, z: +zmax.toFixed(1) },
+    phases: [
+      { sst: winStats(F, 'sst', 0, 6), zs: winZ(F, 'sst', 0, 6), sh: winStats(F, 'shear', 0, 6), rh: winStats(F, 'rh700', 0, 6), vo: winStats(F, 'vort850', 0, 6) },
+      { mpC: winStats(C, 'mslp', 7, 11), mpF: winStats(F, 'mslp', 7, 11), zmF: winZ(F, 'mslp', 7, 11), voF: winStats(F, 'vort850', 7, 11), voC: winStats(C, 'vort850', 7, 11), shC: winStats(C, 'shear', 7, 11), rhC: winStats(C, 'rh700', 7, 11), rhF: winStats(F, 'rh700', 7, 11), sstF: winStats(F, 'sst', 7, 11) },
+      { mpC: winStats(C, 'mslp', 12, 16), mpF: winStats(F, 'mslp', 12, 16), voF: winStats(F, 'vort850', 12, 16), rhF: winStats(F, 'rh700', 12, 16), sstF: winStats(F, 'sst', 12, 16) },
+      { rhC: winStats(C, 'rh700', 17, 19), shC: winStats(C, 'shear', 17, 19) }
+    ],
+    concl: {
+      sstI: winStats(F, 'sst', 0, 6), shII: winStats(C, 'shear', 7, 11), rhII: winStats(C, 'rh700', 7, 11),
+      mpC: winStats(C, 'mslp', 7, 11), voF: winStats(F, 'vort850', 7, 11),
+      wake: +(sstWake.first - sstWake.min).toFixed(2),
+      shIV: winStats(C, 'shear', 17, 19), rhIV: winStats(C, 'rh700', 17, 19)
+    }
+  };
+}
+
+function renderSummary(sum) {
+  $('#stat-pres').textContent = sum.kpi.pres;
+  $('#stat-wind').textContent = sum.kpi.wind.toFixed(1);
+  $('#stat-days').textContent = sum.kpi.days;
+  $('#stat-z').textContent = (sum.kpi.z > 0 ? '+' : '−') + Math.abs(sum.kpi.z).toFixed(1) + 'σ';
+  buildPhases(sum);
+  buildKesimpulan(sum);
+}
+
+function buildPhases(sum) {
+  const box = $('#phase-track'); box.innerHTML = '';
+  const H = { fx, dt };
+  PHASES4.forEach((p, n) => {
+    const card = document.createElement('div');
+    card.className = 'phase-card reveal in'; card.style.setProperty('--pc', p.c);
+    card.tabIndex = 0;
+    const bullets = NARR[I18N.lang].phase(n, sum.phases[n], H);
+    card.innerHTML = `<span class="phase-num">${I18N.t('phase.num')} 0${n + 1}</span><h3>${I18N.t('phase.' + n + '.t')}</h3>
+      <span class="phase-dates">${sum.labels[p.i0]} – ${sum.labels[p.i1]} 2021</span>
+      <ul class="phase-ul">${bullets.map(b => '<li>' + b + '</li>').join('')}</ul>
+      <span class="phase-cta">${I18N.t('phase.cta')}</span>`;
+    const open = () => { if (D) setDay(p.i0); document.getElementById('peta').scrollIntoView({ behavior: 'smooth' }); };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+    box.appendChild(card);
+  });
+}
+
+function buildKesimpulan(sum) {
+  const c = sum.concl;
+  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  set('k-sst', '≥ ' + fx(c.sstI.min) + ' °C');
+  set('k-shear', fx(c.shII.min) + ' m/s (' + dt(c.shII.minI) + ')');
+  set('k-rh', fx(c.rhII.max) + '% (' + dt(c.rhII.maxI) + ')');
+  set('k-mslp', fx(c.mpC.min) + ' hPa (' + dt(c.mpC.minI) + ')');
+  set('k-vort', fx(c.voF.min) + ' ×10⁻⁵ s⁻¹ (' + dt(c.voF.minI) + ')');
+  set('k-wake', fx(c.wake, 2) + ' °C');
+  set('k-shear4', fx(c.shIV.max) + ' m/s');
+  set('k-rh4', fx(c.rhIV.first) + '% → ' + fx(c.rhIV.last) + '%');
+}
+
+function buildEnso() {
+  const el = $('#enso-panel'), m = D.meta;
+  if (!el) return;
+  const active = !!m.enso_neutral_filter;
+  const count = m.neutral_years_count || (m.neutral_years ? m.neutral_years.length : 30);
+  const drop = active ? 30 - count : 0;
+  const modeTxt = (m.climatology_mode || '1991–2020').replace('degC', '°C');
+  el.innerHTML =
+    '<span class="enso-badge' + (active ? '' : ' off') + '">' + I18N.t(active ? 'enso.on' : 'enso.off') + '</span>' +
+    '<b>' + modeTxt + '</b>' +
+    '<span class="enso-count mono">' + count + ' ' + I18N.t('enso.used') + (active ? ' · ' + drop + ' ' + I18N.t('enso.drop') : '') + '</span>' +
+    '<p class="enso-note">' + I18N.t(active ? 'enso.note.on' : 'enso.note.off') + '</p>';
+}
+
 /* ─── UI bindings ─── */
 function bindUI() {
-  // navbar
   const nav = $('#navbar'), links = $('#nav-links'), burger = $('#nav-burger');
   addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 10), { passive: true });
   burger.addEventListener('click', () => { links.classList.toggle('open'); burger.classList.toggle('open'); });
@@ -82,45 +233,52 @@ function bindUI() {
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) $$('.nav-link').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-40% 0px -55% 0px' });
-  ['beranda', 'peta', 'deret-waktu', 'fase', 'metode'].forEach(id => spy.observe(document.getElementById(id)));
+  ['beranda', 'metode', 'peta', 'deret-waktu', 'kesimpulan'].forEach(id => spy.observe(document.getElementById(id)));
 
-  // reveal
   const ro = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
   }), { threshold: 0.1 });
   $$('.reveal').forEach(el => ro.observe(el));
 
-  // grafik menyempit di layar kecil → render ulang agar tick tanggal tidak bertumpuk
   let rzTimer;
   addEventListener('resize', () => { clearTimeout(rzTimer); rzTimer = setTimeout(() => { if (D) renderCharts(); }, 250); });
 
-  // klimatologi halus: ambang σ + jendela live
-  const cs = $('#chk-climsmooth'), thr = $('#clim-thr'), win = $('#clim-win'), thrVal = $('#clim-thr-val');
-  const applyClim = () => {
-    S.climSmooth = cs.checked; S.climThr = parseFloat(thr.value); S.climWin = parseInt(win.value, 10);
-    thrVal.textContent = S.climThr.toFixed(1) + 'σ';
-    thr.disabled = win.disabled = !cs.checked;
-    $('#clim-bar').classList.toggle('off', !cs.checked);
-    if (D) { renderCharts(); updateTelemetry(); }
-  };
-  cs.addEventListener('change', applyClim);
-  thr.addEventListener('input', applyClim);
-  win.addEventListener('change', applyClim);
-  $('#btn-clim-reset').addEventListener('click', () => { cs.checked = true; thr.value = '1.0'; win.value = '7'; applyClim(); });
-  applyClim();
+  // bahasa & tema
+  $$('.lang-btn').forEach(b => b.addEventListener('click', () => { I18N.set(b.dataset.lang); syncLangButtons(); }));
+  document.addEventListener('langchange', refreshLang);
+  $('#btn-theme').addEventListener('click', () => setTheme(theme() === 'dark' ? 'light' : 'dark'));
 
-  // segmented controls
+  // tab bento
+  $$('.tab-btn').forEach(b => b.addEventListener('click', () => {
+    $$('.tab-btn').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
+    $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === b.dataset.tab));
+  }));
+
+  // pill parameter
+  $$('.var-pill').forEach(b => b.addEventListener('click', () => {
+    $$('.var-pill').forEach(x => x.classList.toggle('active', x === b));
+    S.var = b.dataset.var;
+    updateAll();
+  }));
+
+  // segmented controls (dua instansi data-seg="ts" disinkronkan)
   $$('.seg').forEach(seg => seg.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    seg.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
-    S[seg.dataset.seg] = b.dataset.val;
-    if (seg.dataset.seg === 'ts') { renderCharts(); updateTelemetry(); }
+    const key = seg.dataset.seg;
+    S[key] = b.dataset.val;
+    $$(`.seg[data-seg="${key}"]`).forEach(s => s.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.val === b.dataset.val)));
+    if (key === 'ts') { renderCharts(); updateTelemetry(); }
     else { renderMap(); updateTelemetry(); if (modalOpen()) drawExport(); }
   }));
 
-  $('#var-select').addEventListener('change', e => { S.var = e.target.value; updateAll(); });
-  $('#chk-track').addEventListener('change', () => { renderMap(); if (modalOpen()) drawExport(); });
-  $('#chk-area').addEventListener('change', () => { renderMap(); if (modalOpen()) drawExport(); });
+  // accordion opsi tampilan
+  $('#btn-viewopts').addEventListener('click', () => {
+    const body = $('#viewopts'), open = body.classList.toggle('open');
+    $('#btn-viewopts').setAttribute('aria-expanded', open);
+  });
+
+  $('#chk-track').addEventListener('change', () => { if (modalOpen()) drawExport(); });
+  $('#chk-area').addEventListener('change', () => { if (modalOpen()) drawExport(); });
 
   // timeline
   $('#timeline-slider').addEventListener('input', e => setDay(+e.target.value));
@@ -128,6 +286,13 @@ function bindUI() {
   $('#btn-next').addEventListener('click', () => setDay(S.day + 1));
   $('#btn-play').addEventListener('click', togglePlay);
   $('#speed-select').addEventListener('change', () => { if (S.playing) { togglePlay(); togglePlay(); } });
+
+  // ambang ±2σ + export CSV
+  $('#chk-thr2').addEventListener('change', e => { S.thr2 = e.target.checked; updateThrChip(); renderCharts(); });
+  $('#btn-csv').addEventListener('click', exportCSV);
+
+  // retry skeleton
+  $$('.btn-retry').forEach(b => b.addEventListener('click', loadData));
 
   // export modal
   $('#btn-open-export').addEventListener('click', () => { $('#export-modal').classList.add('open'); if (D) drawExport(); });
@@ -140,9 +305,20 @@ function bindUI() {
 }
 const modalOpen = () => $('#export-modal').classList.contains('open');
 function closeModal() { $('#export-modal').classList.remove('open'); }
+function syncLangButtons() { $$('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === I18N.lang)); }
+function refreshLang() {
+  if (SUM) { buildPhases(SUM); buildKesimpulan(SUM); buildTicks(D ? D.days.map(d => d.short) : SUM.labels); }
+  if (D) { buildEnso(); updateAll(); }
+  syncPlayText(); updateThrChip();
+}
+function updateThrChip() {
+  const chip = $('#thr-chip');
+  chip.textContent = I18N.t(S.thr2 ? 'chart2.chip.on' : 'chart2.chip.off');
+}
 
 /* ─── state & views ─── */
 function setDay(i) {
+  if (!D) return;
   S.day = Math.max(0, Math.min(D.days.length - 1, i));
   $('#timeline-slider').value = S.day;
   updateAll();
@@ -154,145 +330,50 @@ function updateAll() {
   renderMap(); renderCharts(); updateTelemetry();
   if (modalOpen()) drawExport();
 }
+function syncPlayText() {
+  $('#play-icon').textContent = S.playing ? '⏸' : '▶';
+  $('#play-text').textContent = I18N.t(S.playing ? 'tl.pause' : 'tl.play');
+}
 function togglePlay() {
+  if (!D) return;
   S.playing = !S.playing;
   $('#btn-play').classList.toggle('playing', S.playing);
-  $('#play-icon').textContent = S.playing ? '⏸' : '▶';
-  $('#play-text').textContent = S.playing ? 'Jeda' : 'Putar';
+  syncPlayText();
   clearInterval(S.timer);
   if (S.playing) S.timer = setInterval(() => setDay((S.day + 1) % D.days.length), +$('#speed-select').value);
 }
 
-function buildTicks() {
+function buildTicks(labels) {
   const box = $('#ticks'); box.innerHTML = '';
-  D.days.forEach((d, i) => {
+  labels.forEach((short, i) => {
     const el = document.createElement('span');
-    el.className = 'tick'; el.textContent = d.short; el.title = d.label + ' — Fase ' + (phaseIdx(i) + 1) + ': ' + PHASES4[phaseIdx(i)].s;
+    el.className = 'tick'; el.textContent = short;
+    el.title = short + ' — ' + I18N.t('phase.word') + ' ' + (phaseIdx(i) + 1) + ': ' + I18N.t('phase.' + phaseIdx(i) + '.s');
     el.addEventListener('click', () => setDay(i));
     box.appendChild(el);
   });
 }
 
-function buildStats() {
-  const trk = D.track_40;
-  $('#stat-pres').textContent = Math.min(...trk.map(p => p.pres));
-  $('#stat-wind').textContent = Math.max(...trk.map(p => p.wind)).toFixed(1);
-  $('#stat-days').textContent = D.days.length;
-  let zmax = 0;
-  D.timeseries.storm_following.mslp.zscore.forEach(z => { if (z !== null && Math.abs(z) > Math.abs(zmax)) zmax = z; });
-  $('#stat-z').textContent = (zmax > 0 ? '+' : '') + zmax.toFixed(1) + 'σ';
-}
-
-function buildEnso() {
-  const el = $('#enso-panel'), m = D.meta;
-  if (!el) return;
-  if (!m.neutral_years || !m.neutral_years.length) { el.remove(); return; }
-  const active = !!m.enso_neutral_filter;
-  const neu = new Set(m.neutral_years), all = [];
-  for (let y = 1991; y <= 2020; y++) all.push(y);
-  const drop = all.filter(y => !neu.has(y));
-  const modeTxt = (m.climatology_mode || 'ENSO-Neutral Composite').replace('degC', '°C');
-  el.innerHTML =
-    '<div class="enso-head"><span class="enso-badge' + (active ? '' : ' off') + '">' + (active ? 'FILTER ENSO AKTIF' : 'FILTER ENSO NON-AKTIF') + '</span>' +
-    '<b>' + modeTxt + '</b>' +
-    '<span class="enso-count mono">' + m.neutral_years_count + ' tahun dipakai · ' + drop.length + ' tahun dibuang</span></div>' +
-    '<div class="enso-years">' + all.map(y => '<span class="yr ' + (active ? (neu.has(y) ? 'keep' : 'drop') : 'all') + '" title="' + (active ? (neu.has(y) ? 'Netral — dipakai dalam komposit klimatologi' : 'ENSO aktif — dibuang dari komposit') : 'Masuk komposit klimatologi 1991–2020') + '">' + y + '</span>').join('') + '</div>' +
-    (active
-      ? '<p class="enso-note"><i class="lg keep"></i>Netral (|ONI| &lt; 0,5 °C): masuk komposit klimatologi &nbsp;·&nbsp; <i class="lg drop"></i>El Niño / La Niña: dibuang agar baseline harian tidak bias ENSO.</p>'
-      : '<p class="enso-note"><i class="lg all"></i>Pipeline terkini memakai komposit seluruh tahun 1991–2020. Spike antar-tahun berbasis ENSO (El Niño / La Niña) tetap dapat dibuang secara interaktif lewat kontrol "Klimatologi halus" di atas.</p>');
-}
-
-function phaseBullets(n) {
-  const F = 'fixed_ntt', C = 'storm_following';
-  if (n === 0) {
-    const sst = M(F, 'sst', 0, 6), zs = winZ(F, 'sst', 0, 6), sh = M(F, 'shear', 0, 6), rh = M(F, 'rh700', 0, 6), vo = M(F, 'vort850', 0, 6);
-    return [
-      `Perairan Laut Timor, Arafura, dan Sawu sangat hangat: rata-rata wilayah NTT <b class="mono">${fx(sst.min)}–${fx(sst.max)} °C</b> (anomali <b class="mono">${fx(zs.min, 1)}σ s.d. +${fx(zs.max, 1)}σ</b>) — cadangan energi termal melimpah bagi konveksi dalam.`,
-      `Geser angin vertikal di selatan Kepulauan Nusa Tenggara relatif rendah pada akhir Maret (minimum <b class="mono">${fx(sh.min)} m/s</b>, ${dt(sh.minI)}), prasyarat struktur inti hangat yang tegak.`,
-      `Kelembapan troposfer tengah menanjak bertahap: RH700 wilayah hingga <b class="mono">${fx(rh.max)}%</b> (${dt(rh.maxI)}).`,
-      `Palung tekanan rendah dengan vortisitas siklonik lemah terbentuk di sekitar Laut Timor (ζ850 wilayah hingga <b class="mono">${fx(vo.min)} ×10⁻⁵ s⁻¹</b>).`
-    ];
-  }
-  if (n === 1) {
-    const mpC = M(C, 'mslp', 7, 11), mpF = M(F, 'mslp', 7, 11), zmF = winZ(F, 'mslp', 7, 11);
-    const voF = M(F, 'vort850', 7, 11), voC = M(C, 'vort850', 7, 11);
-    const shC = M(C, 'shear', 7, 11), rhC = M(C, 'rh700', 7, 11), rhF = M(F, 'rh700', 7, 11), sstF = M(F, 'sst', 7, 11);
-    return [
-      `Bibit siklon bergerak lambat memasuki Laut Sawu (Rote–Sabu–Timor) dan resmi menjadi Siklon Tropis Seroja. MSLP inti anjlok dari <b class="mono">${fx(mpC.first)} hPa</b> (01 Apr) ke <b class="mono">${fx(mpC.min)} hPa</b> (${dt(mpC.minI)}); rata-rata wilayah NTT minimum <b class="mono">${fx(mpF.min)} hPa</b> (${dt(mpF.minI)}, Z <b class="mono">${fx(zmF.min, 1)}σ</b>).`,
-      `Rotasi siklonik lapisan bawah memuncak ${dt(voF.minI)}: ζ850 wilayah <b class="mono">${fx(voF.min)} ×10⁻⁵ s⁻¹</b> (inti <b class="mono">${fx(voC.min)}</b>), Z &lt; −3σ.`,
-      `Geser angin di inti terkendali (minimum <b class="mono">${fx(shC.min)} m/s</b>, ${dt(shC.minI)}) sehingga struktur inti hangat tetap simetris.`,
-      `RH700 inti melonjak ke <b class="mono">${fx(rhC.max)}%</b> (${dt(rhC.maxI)}); wilayah NTT <b class="mono">${fx(rhF.max)}%</b> — kolom tengah jenuh oleh konveksi masif.`,
-      `<i>Cold wake</i>: angin siklonik & tutupan awan memicu pencampuran vertikal dan upwelling — SST wilayah NTT turun <b class="mono">${fx(sstF.first)} → ${fx(sstF.last)} °C</b> (Δ <b class="mono">${fx(sstF.last - sstF.first, 2)} °C</b>).`
-    ];
-  }
-  if (n === 2) {
-    const mpC = M(C, 'mslp', 12, 16), mpF = M(F, 'mslp', 12, 16), voF = M(F, 'vort850', 12, 16), rhF = M(F, 'rh700', 12, 16), sstF = M(F, 'sst', 12, 16);
-    return [
-      `Mulai 06 April Seroja menjauhi NTT ke barat daya; di atas perairan hangat Samudra Hindia inti siklon tetap kuat (MSLP inti minimum <b class="mono">${fx(mpC.min)} hPa</b>, ${dt(mpC.minI)}).`,
-      `MSLP wilayah NTT berangsur pulih ke <b class="mono">${fx(mpF.last)} hPa</b> (10 Apr), mendekati normal klimatologis.`,
-      `Vortisitas siklonik wilayah melemah ke <b class="mono">${fx(voF.last)} ×10⁻⁵ s⁻¹</b>; RH700 wilayah <b class="mono">${fx(rhF.min)}–${fx(rhF.max)}%</b>.`,
-      `SST NTT sempat menyentuh <b class="mono">${fx(sstF.min)} °C</b> (${dt(sstF.minI)}, sisa cold wake) lalu menghangat kembali ke <b class="mono">${fx(sstF.last)} °C</b>.`
-    ];
-  }
-  const rhC = M(C, 'rh700', 17, 19), shC = M(C, 'shear', 17, 19);
-  return [
-    `11 April: Seroja berbelok tenggara dan mendarat di pesisir Australia Barat (± Kalbarri); gesekan daratan memutus suplai uap air.`,
-    `Intrusi udara kering lintang menengah: RH700 inti anjlok <b class="mono">${fx(rhC.first)}% → ${fx(rhC.last)}%</b>.`,
-    `Geser angin vertikal inti melonjak ke <b class="mono">${fx(shC.max)} m/s</b> (${dt(shC.maxI)}) dan merusak struktur vertikal; sistem menjadi <i>ex-TC Seroja</i> lalu berakhir sepenuhnya <b>13 April 2021</b>.`
-  ];
-}
-
-function buildPhases() {
-  const box = $('#phase-track'); box.innerHTML = '';
-  PHASES4.forEach((p, n) => {
-    const card = document.createElement('div');
-    card.className = 'phase-card reveal'; card.style.setProperty('--pc', p.c);
-    card.innerHTML = `<span class="phase-num">FASE 0${n + 1}</span><h3>${p.t}</h3>
-      <span class="phase-dates">${D.days[p.i0].short} – ${D.days[p.i1].short} 2021</span>
-      <ul class="phase-ul">${phaseBullets(n).map(b => '<li>' + b + '</li>').join('')}</ul>
-      <span class="phase-cta">Buka di peta →</span>`;
-    card.addEventListener('click', () => { setDay(p.i0); document.getElementById('peta').scrollIntoView({ behavior: 'smooth' }); });
-    box.appendChild(card);
-    new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { card.classList.add('in'); o.disconnect(); } }), { threshold: 0.1 }).observe(card);
-  });
-}
-
-function buildKesimpulan() {
-  const F = 'fixed_ntt', C = 'storm_following';
-  const sstI = M(F, 'sst', 0, 6), shII = M(C, 'shear', 7, 11), rhII = M(C, 'rh700', 7, 11);
-  const mpC = M(C, 'mslp', 7, 11), voF = M(F, 'vort850', 7, 11);
-  const sstWake = M(F, 'sst', 7, 16), shIV = M(C, 'shear', 17, 19), rhIV = M(C, 'rh700', 17, 19);
-  const set = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  set('k-sst', '≥ ' + fx(sstI.min) + ' °C');
-  set('k-shear', fx(shII.min) + ' m/s (' + dt(shII.minI) + ')');
-  set('k-rh', fx(rhII.max) + '% (' + dt(rhII.maxI) + ')');
-  set('k-mslp', fx(mpC.min) + ' hPa (' + dt(mpC.minI) + ')');
-  set('k-vort', fx(voF.min) + ' ×10⁻⁵ s⁻¹ (' + dt(voF.minI) + ')');
-  set('k-wake', fx(sstWake.first - sstWake.min, 2) + ' °C');
-  set('k-shear4', fx(shIV.max) + ' m/s');
-  set('k-rh4', fx(rhIV.first) + '% → ' + fx(rhIV.last) + '%');
-}
-
 /* ─── telemetry ─── */
 function updateTelemetry() {
-  const d = D.days[S.day], v = VARS[S.var], p = PHASES4[phaseIdx(S.day)];
+  const d = D.days[S.day], v = VARS[S.var], pi = phaseIdx(S.day);
   $('#t-date').textContent = d.label;
   $('#date-tag').textContent = d.short;
   const badge = $('#t-phase');
-  badge.textContent = 'Fase ' + (phaseIdx(S.day) + 1) + ' · ' + p.s;
-  badge.style.cssText = `color:${p.c};border-color:${p.c}55;background:${p.c}1f`;
-  $('#t-pos').textContent = `${Math.abs(d.lat_c).toFixed(2)}°LS, ${d.lon_c.toFixed(2)}°BT`;
-  $('#t-sea').textContent = `Laut ${(d.sea_fraction * 100).toFixed(0)}%`;
+  badge.textContent = I18N.t('phase.word') + ' ' + (pi + 1) + ' · ' + I18N.t('phase.' + pi + '.s');
+  badge.style.cssText = `color:${PHASES4[pi].c};border-color:${PHASES4[pi].c}55;background:${PHASES4[pi].c}1f`;
+  $('#t-pos').textContent = `${Math.abs(d.lat_c).toFixed(2)}°${I18N.t('ax.lat')}, ${d.lon_c.toFixed(2)}°${I18N.t('ax.lon')}`;
+  $('#t-sea').textContent = `${I18N.t('telem.sea')} ${(d.sea_fraction * 100).toFixed(0)}%`;
   $('#t-bom').textContent = (d.wind !== null && d.pres !== null) ? `${d.wind.toFixed(1)} m/s · ${d.pres} hPa` : '—';
-  const ts = effTS(S.ts, S.var), a = ts.actual[S.day], c = ts.clim[S.day], z = ts.zscore[S.day];
+  const ts = D.timeseries[S.ts][S.var], a = ts.actual[S.day], c = ts.clim[S.day], z = ts.zscore[S.day];
   $('#t-param-k').textContent = v.short;
   if (a === null || a === undefined) {
-    $('#t-param-v').textContent = 'Daratan (masked)';
-    $('#t-param-sub').textContent = 'pusat di atas daratan';
+    $('#t-param-v').textContent = I18N.t('telem.masked');
+    $('#t-param-sub').textContent = I18N.t('telem.maskedsub');
   } else {
     $('#t-param-v').textContent = `${a.toFixed(2)} ${v.unit}`;
-    const zc = z >= 2 ? '#f43f5e' : z <= -2 ? '#38bdf8' : '#2dd4bf';
-    $('#t-param-sub').innerHTML = `Klim ${c.toFixed(2)} · <b style="color:${zc}">${z > 0 ? '+' : ''}${z.toFixed(2)}σ</b>`;
+    const zc = z >= 2 ? 'var(--danger)' : z <= -2 ? 'var(--info)' : 'var(--success)';
+    $('#t-param-sub').innerHTML = `${I18N.t('telem.klim')} ${c.toFixed(2)} · <b style="color:${zc}">${z > 0 ? '+' : ''}${z.toFixed(2)}σ</b>`;
   }
 }
 
@@ -300,7 +381,6 @@ function updateTelemetry() {
 const UP = 4, UN = 241;
 const LON_UP = Array.from({ length: UN }, (_, i) => 105 + i * 0.5 / UP);
 const LAT_UP = Array.from({ length: UN }, (_, i) => -5 - i * 0.5 / UP);
-const LAND = 'rgba(12,29,48,';
 let MASK_UP = null, MASK_UP_ROWS = null, MASK_SRC_ROWS = null;
 const upCache = new Map();
 function bilinear(src, n, out, N) {
@@ -393,82 +473,89 @@ function rowsOf(flat, N) {
   return rows;
 }
 
-/* ─── klimatologi robust: buang spike > ambang σ lalu ratakan ─── */
-const climCache = new Map();
-function movAvg(a, w) {
-  const h = (w - 1) / 2;
-  return a.map((_, i) => {
-    let s = 0, k = 0;
-    for (let j = Math.max(0, i - h); j <= Math.min(a.length - 1, i + h); j++) { const v = a[j]; if (v !== null && v !== undefined) { s += v; k++; } }
-    return k ? s / k : null;
-  });
+/* ─── colormap tunggal "Seroja": biru → merah, sama untuk semua variabel & lapisan ─── */
+const CMAPS = {
+  Seroja: ['#1d4ed8', '#2563eb', '#0ea5e9', '#06b6d4', '#10b981', '#84cc16', '#facc15', '#fb923c', '#ef4444', '#b91c1c']
+};
+function cmapRGB(norm, name) {
+  const stops = CMAPS[name];
+  const t = Math.max(0, Math.min(1, norm)) * (stops.length - 1);
+  const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i;
+  const h = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
+  const a = h(stops[i]), b = h(stops[i + 1]);
+  return a.map((x, j) => Math.round(x + f * (b[j] - x)));
 }
-function effTS(mode, varK) {
-  const ts = D.timeseries[mode][varK];
-  if (!S.climSmooth) return ts;
-  const key = mode + '|' + varK + '|' + S.climThr + '|' + S.climWin;
-  if (climCache.has(key)) return climCache.get(key);
-  let base = ts.clim.slice();
-  for (let p = 0; p < 2; p++) {
-    const ma = movAvg(base, 5);
-    base = base.map((v, i) => v === null ? null : (ma[i] !== null && Math.abs(v - ma[i]) > S.climThr * (ts.sd[i] || 1) ? ma[i] : v));
+const cmapColor = (norm, name) => `rgb(${cmapRGB(norm, name).join(',')})`;
+function plotScale(name) {
+  return CMAPS[name].map((c, i) => [i / (CMAPS[name].length - 1), c]);
+}
+let lutShared = null;
+function getLUT() {
+  if (lutShared) return lutShared;
+  const lut = new Uint8Array(256 * 3);
+  for (let i = 0; i < 256; i++) {
+    const c = cmapRGB(i / 255, 'Seroja');
+    lut[i * 3] = c[0]; lut[i * 3 + 1] = c[1]; lut[i * 3 + 2] = c[2];
   }
-  const clim = movAvg(base, S.climWin);
-  const zscore = ts.actual.map((a, i) => (a === null || clim[i] === null || !ts.sd[i]) ? null : (a - clim[i]) / ts.sd[i]);
-  const out = { actual: ts.actual, clim, sd: ts.sd, zscore };
-  if (climCache.size > 24) climCache.delete(climCache.keys().next().value);
-  climCache.set(key, out);
-  return out;
+  lutShared = lut;
+  return lut;
 }
+const mapColor = norm => cmapColor(norm, 'Seroja');
 
-/* ─── peta Plotly ─── */
-const AXIS_FONT = { color: '#5f7fa3', size: 9.5, family: 'JetBrains Mono' };
-const GRID = 'rgba(125,190,255,0.07)';
+/* ─── peta Plotly + colorbar glass HTML ─── */
+function updateColorbar() {
+  const v = VARS[S.var], isZ = S.layer === 'zscore';
+  const zmin = isZ ? -3.5 : D.meta.limits[S.var][0], zmax = isZ ? 3.5 : D.meta.limits[S.var][1];
+  $('#cb-title').textContent = isZ ? 'Z-Score (σ)' : `${v.short} (${v.unit})`;
+  const stops = CMAPS.Seroja;
+  $('#cb-bar').style.background = `linear-gradient(90deg, ${stops.join(',')})`;
+  $('#cb-min').textContent = zmin.toFixed(1);
+  $('#cb-mid').textContent = ((zmin + zmax) / 2).toFixed(1);
+  $('#cb-max').textContent = zmax.toFixed(1);
+}
 function renderMap() {
   if (!D) return;
-  const v = VARS[S.var], d = D.days[S.day];
+  const P = PAL(), v = VARS[S.var];
   const grid = D.grids[S.var][S.layer][S.day];
   const isZ = S.layer === 'zscore';
-  const cscale = isZ ? 'RdBu' : v.cmap;
+  const cscale = plotScale('Seroja');
   const zmin = isZ ? -3.5 : D.meta.limits[S.var][0], zmax = isZ ? 3.5 : D.meta.limits[S.var][1];
   const unit = isZ ? 'σ' : v.unit;
   const hover = 'Lat %{y:.2f}° · Lon %{x:.2f}°<br>Nilai: %{z:.2f} ' + unit + '<extra></extra>';
-  const colorbar = {
-    title: { text: unit, side: 'top', font: { color: '#9db8d6', size: 10, family: 'JetBrains Mono' } },
-    tickfont: AXIS_FONT, bgcolor: 'rgba(10,28,51,0.85)', bordercolor: 'rgba(125,190,255,0.15)',
-    thickness: 12, len: 0.88, x: 1.01, y: 0.5
-  };
   const hiRes = S.render !== 'grid';
   const up = hiRes ? getUp(S.var, S.layer, S.day) : null;
   const xs = hiRes ? LON_UP : D.meta.lon, ys = hiRes ? LAT_UP : D.meta.lat;
-  const base = { x: xs, y: ys, z: hiRes ? up.rows : grid, colorscale: cscale, reversescale: isZ && v.zrev, zmin, zmax, connectgaps: false, hoverongaps: false, hovertemplate: hover, colorbar };
+  const base = { x: xs, y: ys, z: hiRes ? up.rows : grid, colorscale: cscale, zmin, zmax, connectgaps: false, hoverongaps: false, hovertemplate: hover, showscale: false };
   const traces = [S.render === 'contour'
     ? { ...base, type: 'contour', ncontours: 22, contours: { coloring: 'heatmap', showlines: true, line: { color: 'rgba(255,255,255,0.18)', width: 0.5, smoothing: 1 } } }
     : { ...base, type: 'heatmap', zsmooth: S.render === 'smooth' ? 'best' : false }];
-  // masker daratan: mengisi pulau dengan warna netral & tepi pantai mulus
   traces.push({
     type: 'heatmap', x: xs, y: ys, z: hiRes ? MASK_UP_ROWS : MASK_SRC_ROWS, zmin: 0, zmax: 1,
     colorscale: hiRes
-      ? [[0, LAND + '1)'], [0.40, LAND + '1)'], [0.60, LAND + '0)'], [1, LAND + '0)']]
-      : [[0, LAND + '1)'], [0.499, LAND + '1)'], [0.5, LAND + '0)'], [1, LAND + '0)']],
+      ? [[0, P.land + '1)'], [0.40, P.land + '1)'], [0.60, P.land + '0)'], [1, P.land + '0)']]
+      : [[0, P.land + '1)'], [0.499, P.land + '1)'], [0.5, P.land + '0)'], [1, P.land + '0)']],
     zsmooth: S.render === 'smooth' ? 'best' : false,
     showscale: false, hoverinfo: 'skip', showlegend: false
   });
   const note = $('#render-note');
-  if (note) note.textContent = S.render === 'smooth' ? 'INTERPOLASI BILINEAR 4× · PANTAI MULUS' : S.render === 'contour' ? 'KONTUR 22 LEVEL · INTERPOLASI 4×' : 'GRID ASLI 0,5° (PIKSEL)';
+  if (note) note.textContent = I18N.t('note.' + S.render);
+  updateColorbar();
 
   const line = (x, y, opt) => traces.push({ type: 'scatter', mode: 'lines', x, y, hoverinfo: 'skip', showlegend: false, ...opt });
+  COAST.forEach(seg => line(seg.map(p => p[0]), seg.map(p => p[1]), { line: { color: P.coast, width: 1 } }));
 
-  COAST.forEach(seg => line(seg.map(p => p[0]), seg.map(p => p[1]), { line: { color: 'rgba(230,244,255,0.35)', width: 1 } }));
-
+  const lonSuf = '°' + I18N.t('ax.lon'), latSuf = '°' + I18N.t('ax.lat');
+  const axisFont = { color: P.axis, size: 9.5, family: 'JetBrains Mono' };
   const layout = {
-    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: '#0a1e38',
+    paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: P.plotBg,
     margin: { l: 52, r: 14, t: 10, b: 36 },
-    xaxis: { range: [104.6, 135.4], tickvals: [105, 110, 115, 120, 125, 130, 135], ticktext: ['105°BT', '110°BT', '115°BT', '120°BT', '125°BT', '130°BT', '135°BT'], tickfont: AXIS_FONT, gridcolor: GRID, zeroline: false },
-    yaxis: { range: [-35.4, -4.6], tickvals: [-5, -10, -15, -20, -25, -30, -35], ticktext: ['5°LS', '10°LS', '15°LS', '20°LS', '25°LS', '30°LS', '35°LS'], tickfont: AXIS_FONT, gridcolor: GRID, zeroline: false },
-    dragmode: 'pan'
+    xaxis: { range: [104.6, 135.4], tickvals: [105, 110, 115, 120, 125, 130, 135], ticktext: [105, 110, 115, 120, 125, 130, 135].map(l => l + lonSuf), tickfont: axisFont, gridcolor: P.grid, zeroline: false },
+    yaxis: { range: [-35.4, -4.6], tickvals: [-5, -10, -15, -20, -25, -30, -35], ticktext: [5, 10, 15, 20, 25, 30, 35].map(l => l + latSuf), tickfont: axisFont, gridcolor: P.grid, zeroline: false },
+    dragmode: 'pan',
+    modebar: { bgcolor: 'rgba(0,0,0,0)', color: P.axis, activecolor: theme() === 'dark' ? '#38BDF8' : '#0284C7' },
+    hoverlabel: { bgcolor: P.hoverBg, font: { color: P.hoverFg, size: 10.5 } }
   };
-  const cfg = { responsive: true, displayModeBar: true, modeBarButtonsToRemove: ['select2d', 'lasso2d'], displaylogo: false };
+  const cfg = { responsive: true, modeBarButtonsToRemove: ['select2d', 'lasso2d'], displaylogo: false };
   Plotly[mapInit ? 'react' : 'newPlot']('map-plot', traces, layout, cfg);
   mapInit = true;
 }
@@ -508,16 +595,16 @@ function initTrackLayer() {
 
   function frame(ts) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+    const dtms = Math.min(0.05, (ts - last) / 1000); last = ts;
     if (!vis || document.hidden || !D) return;
-    const k = 1 - Math.exp(-dt * 7);
+    const k = 1 - Math.exp(-dtms * 7);
     TL.front += (TL.tFront - TL.front) * k;
     TL.cx += (TL.tcx - TL.cx) * k; TL.cy += (TL.tcy - TL.cy) * k;
     if (Math.abs(TL.tFront - TL.front) < 0.002) TL.front = TL.tFront;
     const g = geom();
     ctx.clearRect(0, 0, W, H);
     if (!g) return;
-    const { s, x, y } = g, trk = D.track_40, f = TL.front;
+    const P = PAL(), { s, x, y } = g, trk = D.track_40, f = TL.front;
     const showTrack = $('#chk-track').checked, showArea = $('#chk-area').checked;
     ctx.save(); ctx.beginPath(); ctx.rect(s.l, s.t, s.w, s.h); ctx.clip();
 
@@ -530,11 +617,9 @@ function initTrackLayer() {
       ctx.setLineDash([]);
     }
     if (showTrack) {
-      // rute mendatang: bayangan tipis tanpa titik
-      ctx.strokeStyle = 'rgba(234,244,255,0.12)'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = P.future; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
       ctx.beginPath(); trk.forEach((p, i) => i ? ctx.lineTo(x(p.lon), y(p.lat)) : ctx.moveTo(x(p.lon), y(p.lat)));
       ctx.stroke(); ctx.setLineDash([]);
-      // jejak terlampaui: gradien intensitas + pijar
       if (f > 0) {
         ctx.lineWidth = 2; ctx.lineCap = 'round';
         ctx.shadowColor = 'rgba(244,63,94,0.5)'; ctx.shadowBlur = 6;
@@ -547,7 +632,6 @@ function initTrackLayer() {
         if (f > n) seg(trk[n], posAt(f), n / (trk.length - 1), f / (trk.length - 1));
         ctx.shadowBlur = 0;
       }
-      // titik best track: pop-in saat frontier melewatinya
       const n = Math.floor(f + 1e-6);
       for (let i = 0; i <= n && i < trk.length; i++) {
         const p = trk[i];
@@ -555,17 +639,15 @@ function initTrackLayer() {
         const r = (2.5 + p.wind / 8) * e; if (r < 0.3) continue;
         const px = x(p.lon), py = y(p.lat);
         ctx.fillStyle = windCol(p.wind); ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
-        ctx.strokeStyle = 'rgba(7,21,39,0.9)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.strokeStyle = P.dotRing; ctx.lineWidth = 1; ctx.stroke();
         if (i === TL.hover) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, r + 3, 0, 7); ctx.stroke(); }
       }
-      // kepala komet di ujung frontier
       if (f >= 0) {
         const hp = posAt(f), hx = x(hp.lon), hy = y(hp.lat);
         const gl = ctx.createRadialGradient(hx, hy, 0, hx, hy, 14);
         gl.addColorStop(0, 'rgba(255,255,255,0.9)'); gl.addColorStop(0.3, 'rgba(251,191,36,0.55)'); gl.addColorStop(1, 'rgba(251,191,36,0)');
         ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(hx, hy, 14, 0, 7); ctx.fill();
       }
-      // simbol pusat siklon + denyut, meluncur halus antar tanggal
       const cxp = x(TL.cx), cyp = y(TL.cy), ph = (ts * 0.0006) % 1;
       ctx.strokeStyle = `rgba(251,191,36,${(1 - ph) * 0.55})`; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.arc(cxp, cyp, 14 + ph * 18, 0, 7); ctx.stroke();
@@ -578,7 +660,6 @@ function initTrackLayer() {
   }
   requestAnimationFrame(frame);
 
-  // hover tooltip + klik titik → lompat tanggal
   const hitAt = (mx, my) => {
     const g = geom(); if (!g || !$('#chk-track').checked) return -1;
     const n = Math.floor(TL.front + 1e-6);
@@ -598,7 +679,7 @@ function initTrackLayer() {
     wrap.style.cursor = i >= 0 ? 'pointer' : '';
     if (i >= 0) {
       const p = D.track_40[i];
-      tip.innerHTML = `<b>${p.tm} UTC</b><br>${p.wind} m/s · ${p.pres} hPa<br><span>klik → lompat ke tanggal</span>`;
+      tip.innerHTML = `<b>${p.tm} UTC</b><br>${p.wind} m/s · ${p.pres} hPa<br><span>${I18N.t('tip.jump')}</span>`;
       tip.style.left = Math.max(8, Math.min(W - 175, mx + 14)) + 'px';
       tip.style.top = Math.max(8, Math.min(H - 70, my - 20)) + 'px';
       tip.classList.add('show');
@@ -613,29 +694,31 @@ function initTrackLayer() {
   });
 }
 
-/* ─── deret waktu Plotly: semua variabel, 25 Mar–13 Apr ─── */
+/* ─── deret waktu Plotly: baseline pipeline 1991–2020 jendela 7-hari ─── */
 const SERIES = [
-  { k: 'sst', name: 'SST', label: 'SST — Suhu Permukaan Laut', unit: '°C', c: '#fb923c' },
-  { k: 'mslp', name: 'MSLP', label: 'MSLP — Tekanan Permukaan Laut', unit: 'hPa', c: '#60a5fa' },
-  { k: 'vort850', name: 'Vort850', label: 'Vortisitas Relatif 850 hPa', unit: '10⁻⁵ s⁻¹', c: '#ec4899' },
-  { k: 'shear', name: 'Shear', label: 'Geser Angin Vertikal 200–850 hPa', unit: 'm/s', c: '#a3e635' },
-  { k: 'rh700', name: 'RH700', label: 'Kelembapan Relatif 700 hPa', unit: '%', c: '#2dd4bf' }
+  { k: 'sst', name: 'SST', unit: '°C', c: '#fb923c' },
+  { k: 'mslp', name: 'MSLP', unit: 'hPa', c: '#60a5fa' },
+  { k: 'vort850', name: 'Vort850', unit: '10⁻⁵ s⁻¹', c: '#ec4899' },
+  { k: 'shear', name: 'Shear', unit: 'm/s', c: '#a3e635' },
+  { k: 'rh700', name: 'RH700', unit: '%', c: '#2dd4bf' }
 ];
 function renderCharts() {
   if (!D) return;
+  const P = PAL();
+  const AXIS_FONT = { color: P.axis, size: 9.5, family: 'JetBrains Mono' };
   const dates = D.days.map(d => d.short);
-  const modeTxt = S.ts === 'storm_following' ? 'Storm-Following (R=' + String(D.meta.radius_deg != null ? D.meta.radius_deg : 1).replace('.', ',') + '°)' : 'Fixed Box NTT';
+  const modeTxt = I18N.t(S.ts === 'storm_following' ? 'seg.sf' : 'seg.ntt');
   const narrow = innerWidth < 640;
   const shapes = [];
   D.days.forEach((d, i) => {
-    if (i > 0 && phaseIdx(i) !== phaseIdx(i - 1)) shapes.push({ type: 'line', xref: 'x', yref: 'paper', x0: dates[i], x1: dates[i], y0: 0, y1: 1, line: { color: 'rgba(125,190,255,0.14)', width: 1, dash: 'dot' } });
+    if (i > 0 && phaseIdx(i) !== phaseIdx(i - 1)) shapes.push({ type: 'line', xref: 'x', yref: 'paper', x0: dates[i], x1: dates[i], y0: 0, y1: 1, line: { color: P.phase, width: 1, dash: 'dot' } });
   });
   const active = { type: 'line', xref: 'x', yref: 'paper', x0: dates[S.day], x1: dates[S.day], y0: 0, y1: 1, line: { color: '#fbbf24', width: 1.5, dash: 'dash' } };
-  const tag = { x: dates[S.day], y: 0, xref: 'x', yref: 'paper', text: dates[S.day], showarrow: false, yanchor: 'top', yshift: -26, font: { color: '#fbbf24', size: 9, family: 'JetBrains Mono' }, bgcolor: 'rgba(7,21,39,0.9)', bordercolor: '#fbbf24', borderwidth: 1, borderpad: 2 };
+  const tag = { x: dates[S.day], y: 0, xref: 'x', yref: 'paper', text: dates[S.day], showarrow: false, yanchor: 'top', yshift: -26, font: { color: '#fbbf24', size: 9, family: 'JetBrains Mono' }, bgcolor: P.tagBg, bordercolor: '#fbbf24', borderwidth: 1, borderpad: 2 };
   const tickIdx = narrow ? [0, 5, 10, 15, 19] : innerWidth < 820 ? [0, 4, 8, 12, 16, 19] : null;
-  const xax = { range: [-0.5, 19.5], tickfont: AXIS_FONT, gridcolor: GRID, zeroline: false, tickangle: 0, tickvals: tickIdx ? tickIdx.map(i => dates[i]) : dates };
-  const hover = { hovermode: 'x unified', hoverlabel: { bgcolor: '#123054', font: { color: '#eaf4ff', size: 10.5 } } };
-  const title = t => ({ text: t, font: { color: '#5f7fa3', size: 10, family: 'JetBrains Mono' }, x: 0.005, xanchor: 'left' });
+  const xax = { range: [-0.5, 19.5], tickfont: AXIS_FONT, gridcolor: P.grid, zeroline: false, tickangle: 0, tickvals: tickIdx ? tickIdx.map(i => dates[i]) : dates };
+  const hover = { hovermode: 'x unified', hoverlabel: { bgcolor: P.hoverBg, font: { color: P.hoverFg, size: 10.5 } } };
+  const title = t => ({ text: t, font: { color: P.axis, size: 10, family: 'JetBrains Mono' }, x: 0.005, xanchor: 'left' });
   const cfg = { responsive: true, displayModeBar: false };
 
   /* Figur 1 — data mentah: lima panel, satu sumbu-x bersama */
@@ -650,52 +733,60 @@ function renderCharts() {
     shapes: [...shapes, active], annotations: rawAnnotations
   };
   SERIES.forEach((s, i) => {
-    const ts = effTS(S.ts, s.k);
+    const ts = D.timeseries[S.ts][s.k];
     const yref = i ? 'y' + (i + 1) : 'y';
     rawTraces.push(
-      { type: 'scatter', mode: 'lines', x: dates, y: ts.clim, yaxis: yref, name: s.name + ' klim', line: { color: 'rgba(157,184,214,0.5)', width: 1.2, dash: 'dot' }, connectgaps: false, hoverinfo: 'skip', showlegend: false },
+      { type: 'scatter', mode: 'lines', x: dates, y: ts.clim, yaxis: yref, name: s.name + ' klim', line: { color: P.clim, width: 1.2, dash: 'dot' }, connectgaps: false, hoverinfo: 'skip', showlegend: false },
       { type: 'scatter', mode: 'lines+markers', x: dates, y: ts.actual, yaxis: yref, name: s.name, line: { color: s.c, width: 2 }, marker: { size: 3.5, color: s.c }, connectgaps: false, hovertemplate: '%{y:.2f} ' + s.unit + '<extra>' + s.name + '</extra>' }
     );
     rawLayout['yaxis' + (i ? i + 1 : '')] = {
-      domain: domains[i], anchor: 'x', nticks: 4, tickfont: AXIS_FONT, gridcolor: GRID, zeroline: false,
+      domain: domains[i], anchor: 'x', nticks: 4, tickfont: AXIS_FONT, gridcolor: P.grid, zeroline: false,
       title: { text: s.unit, font: { color: s.c, size: 9 } }
     };
-    const lbl = { text: s.label, showarrow: false, xanchor: 'left', font: { color: s.c, size: 10, family: 'Plus Jakarta Sans' }, bgcolor: 'rgba(7,21,39,0.72)', borderpad: 1 };
-    if (i === 0) rawAnnotations.push({ ...lbl, x: 0.006, y: 0.05, xref: 'paper', yref: 'y domain', yanchor: 'bottom' });
-    else rawAnnotations.push({ ...lbl, x: 0.006, y: 1, xref: 'paper', yref: yref + ' domain', yanchor: 'bottom', yshift: 4 });
+    const lbl = { text: I18N.t(VARS[s.k].i18n), showarrow: false, xanchor: 'left', font: { color: s.c, size: 10, family: 'Plus Jakarta Sans' }, bgcolor: P.anno, borderpad: 1 };
+    rawAnnotations.push({ ...lbl, x: 0.006, y: 0.98, xref: 'paper', yref: yref + ' domain', yanchor: 'top' });
   });
 
-  /* Figur 2 — anomali Z-score: lima garis dalam satu sumbu σ, tanpa ambang */
+  /* Figur 2 — anomali Z-score: lima garis satu sumbu σ, ambang ±2σ opsional */
   const anoTraces = SERIES.map(s => ({
-    type: 'scatter', mode: 'lines+markers', x: dates, y: effTS(S.ts, s.k).zscore, name: s.name,
+    type: 'scatter', mode: 'lines+markers', x: dates, y: D.timeseries[S.ts][s.k].zscore, name: s.name,
     line: { color: s.c, width: 2 }, marker: { size: 3.5, color: s.c }, connectgaps: false,
     hovertemplate: '%{y:.2f} σ<extra>' + s.name + '</extra>'
   }));
   const ends = SERIES.map(s => {
-    const z = effTS(S.ts, s.k).zscore;
+    const z = D.timeseries[S.ts][s.k].zscore;
     let i = z.length - 1; while (i >= 0 && z[i] === null) i--;
     return { s, i, v: i >= 0 ? z[i] : null };
   }).filter(e => e.v !== null).sort((a, b) => a.v - b.v);
-  const allZ = SERIES.flatMap(s => effTS(S.ts, s.k).zscore).filter(v => v !== null);
+  const allZ = SERIES.flatMap(s => D.timeseries[S.ts][s.k].zscore).filter(v => v !== null);
   let lo = Math.min(...allZ), hi = Math.max(...allZ);
+  if (S.thr2) { lo = Math.min(lo, -2.6); hi = Math.max(hi, 2.6); }
   const plotH = Math.max(160, $('#chart-bottom').clientHeight - (narrow ? 84 : 50) - 56);
   const gap = 18 * (hi - lo + 2.4) / plotH;
   let prev = -Infinity;
   const endLabels = ends.map(e => {
     const ly = Math.max(e.v, prev + gap); prev = ly;
     lo = Math.min(lo, ly); hi = Math.max(hi, ly);
-    return { x: dates[e.i], y: ly, xref: 'x', yref: 'y', text: e.s.name, showarrow: false, xanchor: 'left', xshift: 7, cliponaxis: false, font: { color: e.s.c, size: 9.5, family: 'JetBrains Mono' }, bgcolor: 'rgba(7,21,39,0.85)', borderpad: 1 };
+    return { x: dates[e.i], y: ly, xref: 'x', yref: 'y', text: e.s.name, showarrow: false, xanchor: 'left', xshift: 7, cliponaxis: false, font: { color: e.s.c, size: 9.5, family: 'JetBrains Mono' }, bgcolor: P.anno, borderpad: 1 };
   });
+  const anoShapes = [...shapes, active, { type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 0, y1: 0, line: { color: P.zero, width: 1 } }];
+  const anoAnnotations = [tag, ...endLabels];
+  if (S.thr2) {
+    [2, -2].forEach(yv => {
+      anoShapes.push({ type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: yv, y1: yv, line: { color: 'rgba(244,63,94,0.55)', width: 1.2, dash: 'dash' } });
+      anoAnnotations.push({ x: 1, y: yv, xref: 'paper', yref: 'y', text: (yv > 0 ? '+2σ' : '−2σ'), showarrow: false, xanchor: 'right', yanchor: 'bottom', font: { color: '#f43f5e', size: 9, family: 'JetBrains Mono' }, bgcolor: P.tagBg, borderpad: 1 });
+    });
+  }
   const anoLayout = {
     paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
     margin: { l: 58, r: 66, t: narrow ? 84 : 50, b: 56 },
     xaxis: { ...xax, range: [-0.5, 20.6] },
-    yaxis: { range: [lo - 1.2, hi + 1.2], title: { text: 'Z (σ)', font: { color: '#9db8d6', size: 10 } }, tickfont: AXIS_FONT, gridcolor: GRID, zeroline: false },
+    yaxis: { range: [lo - 1.2, hi + 1.2], title: { text: 'Z (σ)', font: { color: P.axis, size: 10 } }, tickfont: AXIS_FONT, gridcolor: P.grid, zeroline: false },
     title: { ...title(`MODE: ${modeTxt} · 25 MAR – 13 APR 2021`), y: 1, yref: 'paper', yanchor: 'bottom', yshift: narrow ? 64 : 26 },
-    legend: { x: 0.005, y: 1.02, yanchor: 'bottom', orientation: 'h', font: { color: '#9db8d6', size: 10 } },
+    legend: { x: 0.005, y: 1.02, yanchor: 'bottom', orientation: 'h', font: { color: P.axis, size: 10 } },
     ...hover,
-    shapes: [...shapes, active, { type: 'line', xref: 'paper', yref: 'y', x0: 0, x1: 1, y0: 0, y1: 0, line: { color: 'rgba(234,244,255,0.2)', width: 1 } }],
-    annotations: [tag, ...endLabels]
+    shapes: anoShapes,
+    annotations: anoAnnotations
   };
 
   Plotly[topInit ? 'react' : 'newPlot']('chart-top', rawTraces, rawLayout, cfg);
@@ -708,37 +799,25 @@ function renderCharts() {
   topInit = botInit = true;
 }
 
-/* ─── colormap utk export (identik dgn Plotly) ─── */
-const CMAPS = {
-  Spectral_r: ['#5e4fa2', '#3288bd', '#66c2a5', '#abdda4', '#e6f598', '#ffffbf', '#fee08b', '#fdae61', '#f46d43', '#d53e4f', '#9e0142'],
-  Viridis_r: ['#fde725', '#b5de2b', '#6ece58', '#35b779', '#1f9e89', '#26828e', '#31688e', '#3e4989', '#482878', '#440154'],
-  PuOr_r: ['#2d004b', '#542788', '#8073ac', '#b2abd2', '#d8daeb', '#f7f7f7', '#fee0b6', '#fdb863', '#e08214', '#b35806', '#7f3b08'],
-  YlOrRd: ['#ffffcc', '#ffeda0', '#fed976', '#feb24c', '#fd8d3c', '#fc4e2a', '#e31a1c', '#bd0026', '#800026'],
-  YlGnBu: ['#ffffd9', '#edf8b1', '#c7e9b4', '#7fcdbb', '#41b6c4', '#1d91c0', '#225ea8', '#253494', '#081d58'],
-  RdBu: ['#67001f', '#b2182b', '#d6604d', '#f4a582', '#fddbc7', '#f7f7f7', '#d1e5f0', '#92c5de', '#4393c3', '#2166ac', '#053061']
-};
-function cmapRGB(norm, name, rev) {
-  let stops = CMAPS[name]; if (rev) stops = stops.slice().reverse();
-  const t = Math.max(0, Math.min(1, norm)) * (stops.length - 1);
-  const i = Math.min(stops.length - 2, Math.floor(t)), f = t - i;
-  const h = s => [parseInt(s.slice(1, 3), 16), parseInt(s.slice(3, 5), 16), parseInt(s.slice(5, 7), 16)];
-  const a = h(stops[i]), b = h(stops[i + 1]);
-  return a.map((x, j) => Math.round(x + f * (b[j] - x)));
+/* ─── export CSV deret waktu (kedua mode sampling) ─── */
+function exportCSV() {
+  if (!D) return;
+  const rows = ['date,mode,variable,unit,actual_2021,climatology_1991_2020,sd,zscore'];
+  ['storm_following', 'fixed_ntt'].forEach(mode => {
+    Object.keys(VARS).forEach(k => {
+      const ts = D.timeseries[mode][k];
+      D.days.forEach((d, i) => {
+        rows.push([d.date, mode, k, VARS[k].unit, ts.actual[i], ts.clim[i], ts.sd[i], ts.zscore[i]].map(v => v === null || v === undefined ? '' : v).join(','));
+      });
+    });
+  });
+  const blob = new Blob(['' + rows.join('\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'seroja_timeseries_2021-03-25_2021-04-13.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-const cmapColor = (norm, name, rev) => `rgb(${cmapRGB(norm, name, rev).join(',')})`;
-const lutCache = new Map();
-function getLUT(varK, layer) {
-  const key = varK + '|' + layer;
-  if (lutCache.has(key)) return lutCache.get(key);
-  const lut = new Uint8Array(256 * 3);
-  for (let i = 0; i < 256; i++) {
-    const c = layer === 'zscore' ? cmapRGB(i / 255, 'RdBu', VARS[varK].zrev) : cmapRGB(i / 255, VARS[varK].cmap, false);
-    lut[i * 3] = c[0]; lut[i * 3 + 1] = c[1]; lut[i * 3 + 2] = c[2];
-  }
-  lutCache.set(key, lut);
-  return lut;
-}
-const mapColor = (norm, vr, layer) => layer === 'zscore' ? cmapColor(norm, 'RdBu', VARS[vr].zrev) : cmapColor(norm, VARS[vr].cmap, false);
 
 /* ─── export layout skripsi IPB 1600×1130 ─── */
 function drawExport() {
@@ -758,11 +837,10 @@ function drawExport() {
   const inX = 75, inY = 75, inW = 980, inH = 980;
   const lonPx = lon => inX + (lon - 105) / 30 * inW, latPx = lat => inY + (lat + 5) / -30 * inH;
 
-  // bingkai ganda + grid data
   x.strokeStyle = '#000'; x.lineWidth = 2; x.strokeRect(35, 35, 1060, 1060);
   x.lineWidth = 1.5; x.strokeRect(inX, inY, inW, inH);
   x.fillStyle = '#f8fafc'; x.fillRect(inX, inY, inW, inH);
-  const upE = getUp(S.var, S.layer, S.day), lut = getLUT(S.var, S.layer);
+  const upE = getUp(S.var, S.layer, S.day), lut = getLUT();
   const tmp = document.createElement('canvas'); tmp.width = UN; tmp.height = UN;
   const tx = tmp.getContext('2d'), img = tx.createImageData(UN, UN), px = img.data;
   for (let i = 0; i < UN * UN; i++) {
@@ -777,10 +855,8 @@ function drawExport() {
   tx.putImageData(img, 0, 0);
   x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
   x.drawImage(tmp, inX, inY, inW, inH);
-  // garis pantai
   x.strokeStyle = '#111827'; x.lineWidth = 1.2;
   COAST.forEach(seg => { x.beginPath(); seg.forEach((p, i) => i ? x.lineTo(lonPx(p[0]), latPx(p[1])) : x.moveTo(lonPx(p[0]), latPx(p[1]))); x.stroke(); });
-  // best track: hanya titik yang sudah terlampaui per tanggal terpilih
   const trk = D.track_40.filter(p => p.date <= d.date);
   x.strokeStyle = '#000'; x.lineWidth = 1.6; x.setLineDash([3, 3]); x.beginPath();
   trk.forEach((p, i) => i ? x.lineTo(lonPx(p.lon), latPx(p.lat)) : x.moveTo(lonPx(p.lon), latPx(p.lat)));
@@ -790,7 +866,6 @@ function drawExport() {
     x.beginPath(); x.arc(lonPx(p.lon), latPx(p.lat), 3.5, 0, 7); x.fill();
     x.strokeStyle = '#000'; x.lineWidth = 0.8; x.stroke();
   });
-  // kotak sampling + simbol pusat
   if ($('#chk-area').checked) {
     x.strokeStyle = '#000'; x.lineWidth = 1.5; x.setLineDash([4, 4]);
     x.strokeRect(lonPx(d.lon_c - 1), latPx(d.lat_c + 1), lonPx(d.lon_c + 1) - lonPx(d.lon_c - 1), latPx(d.lat_c - 1) - latPx(d.lat_c + 1));
@@ -803,7 +878,6 @@ function drawExport() {
     x.strokeStyle = '#000'; x.lineWidth = 1; x.stroke();
   }
   x.strokeStyle = '#000'; x.lineWidth = 1.5; x.strokeRect(inX, inY, inW, inH);
-  // koordinat 4 sisi
   x.lineWidth = 1;
   [105, 110, 115, 120, 125, 130, 135].forEach(lon => {
     const px = lonPx(lon);
@@ -817,17 +891,14 @@ function drawExport() {
     x.save(); x.translate(1077, py); x.rotate(Math.PI / 2); T(Math.abs(lat) + '°LS', 0, 4, '12px ' + TNR); x.restore();
   });
 
-  // sidebar 7 kotak
   const sbX = 1115, sbW = 450, cX = 1340;
   x.strokeStyle = '#000'; x.lineWidth = 2; x.strokeRect(sbX, 35, sbW, 1060);
   const div = y => L(sbX, y, sbX + sbW, y, 2);
   div(175); div(275); div(525); div(685); div(755); div(815);
-  // 1 judul
   const layerTxt = S.layer === 'aktual' ? 'NILAI AKTUAL' : S.layer === 'klim' ? 'KLIMATOLOGI 1991-2020' : 'ANOMALI Z-SCORE';
   T('PETA ' + v.id, cX, 75, 'bold 20px ' + TNR);
   T(layerTxt + ' — SIKLON TROPIS SEROJA', cX, 110, 'bold 14px ' + TNR);
   T(d.label.toUpperCase(), cX, 142, 'bold 14px ' + TNR);
-  // 2 panah utara + skala
   const nX = 1190, nY = 225;
   x.fillStyle = '#000'; x.beginPath(); x.moveTo(nX, nY - 24); x.lineTo(nX - 8, nY + 8); x.lineTo(nX, nY + 2); x.fill();
   x.fillStyle = '#fff'; x.beginPath(); x.moveTo(nX, nY - 24); x.lineTo(nX + 8, nY + 8); x.lineTo(nX, nY + 2); x.fill();
@@ -840,11 +911,10 @@ function drawExport() {
   T('0', scX, scY - 5, '12px ' + TNR); T('500', scX + scW / 2, scY - 5, '12px ' + TNR); T('1.000 KM', scX + scW, scY - 5, '12px ' + TNR);
   T('Resolusi Grid: 0,5° (ERA5)', scX + scW / 2, scY + 22, '12px ' + TNR);
   T('Interpolasi bilinear 4× + masker daratan', scX + scW / 2, scY + 38, '11px ' + TNR);
-  // 3 legenda
   T('Legenda', cX, 298, 'bold 14px ' + TNR);
   const cbW = 350, cbX = cX - cbW / 2, cbY = 332;
   T(isZ ? 'Anomali Z-Score (σ)' : `${v.legend} (${v.unit})`, cX, cbY - 7, '12px ' + TNR);
-  for (let px = 0; px < cbW; px++) { x.fillStyle = mapColor(px / cbW, S.var, S.layer); x.fillRect(cbX + px, cbY, 1.5, 18); }
+  for (let px = 0; px < cbW; px++) { x.fillStyle = mapColor(px / cbW); x.fillRect(cbX + px, cbY, 1.5, 18); }
   x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(cbX, cbY, cbW, 18);
   T(zmin.toFixed(1), cbX, cbY + 32, '12px ' + TNR, 'left');
   T(((zmin + zmax) / 2).toFixed(1), cX, cbY + 32, '12px ' + TNR);
@@ -856,7 +926,6 @@ function drawExport() {
     ['Garis Pantai', (px, py) => { x.strokeStyle = '#111827'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(px - 11, py); x.lineTo(px + 11, py); x.stroke(); }]
   ];
   syms.forEach(([lbl, fn], i) => { const sy = 405 + i * 25; fn(cX - 120, sy); T(lbl, cX - 98, sy + 4, '12px ' + TNR, 'left'); });
-  // 4 peta indeks
   const iX = 1160, iY = 536, iW = 360, iH = 122;
   x.fillStyle = '#f8fafc'; x.fillRect(iX, iY, iW, iH);
   x.strokeStyle = '#000'; x.lineWidth = 1; x.strokeRect(iX, iY, iW, iH);
@@ -867,15 +936,12 @@ function drawExport() {
   x.strokeRect(ilon(105), ilat(-5), ilon(135) - ilon(105), ilat(-35) - ilat(-5));
   x.fillStyle = '#dc2626'; x.beginPath(); x.arc(ilon(d.lon_c), ilat(d.lat_c), 3, 0, 7); x.fill();
   T('Peta Indeks Wilayah', cX, 675, '12px ' + TNR);
-  // 5 sumber
   T('Sumber Data', cX, 712, 'bold 14px ' + TNR);
   T('ECMWF ERA5 Reanalysis (1991–2020), BoM Best Track', cX, 733, '12px ' + TNR);
   T(D.meta.enso_neutral_filter
     ? 'Klimatologi: komposit ENSO-netral ' + (D.meta.neutral_years_count || 13) + ' thn (|ONI| < 0,5°C)'
     : 'Klimatologi: komposit 1991-2020 (' + (D.meta.neutral_years_count || 30) + ' thn), jendela 7-hari', cX, 749, '11px ' + TNR);
-  // 6 kelompok
   T(kel, cX, 790, 'bold 14px ' + TNR);
-  // 7 matkul + logo + institusi
   T('MATA KULIAH', cX, 840, 'bold 14px ' + TNR);
   T(mk, cX, 860, 'bold 14px ' + TNR);
   if (logoOk && logo.naturalHeight > 0) {

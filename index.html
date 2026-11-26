@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Siklon Tropis Seroja (2021) — Analisis Klimatologi ERA5 &amp; BoM</title>
 <meta name="description" content="Dashboard interaktif analisis klimatologi 30 tahun (1991–2020, jendela bergerak 7-hari) dan dinamika atmosfer Siklon Tropis Seroja 2021 — ERA5 & BoM Best Track. Departemen Geofisika dan Meteorologi, IPB University."/>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('seroja_theme')==='light'?'light':'dark';}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
@@ -14,305 +15,375 @@
 </head>
 <body>
 
-<!-- ══ NAVBAR ══ -->
+<!-- ══ NAVBAR STICKY MINIMALIS ══ -->
 <nav id="navbar">
-  <a class="brand" href="#beranda">
-    <span class="brand-mark"></span>
-    <span class="brand-text">SEROJA<span class="brand-year">·2021</span></span>
-  </a>
-  <div class="nav-links" id="nav-links">
-    <a href="#beranda" class="nav-link active">Beranda</a>
-    <a href="#pendahuluan" class="nav-link">Pendahuluan</a>
-    <a href="#peta" class="nav-link">Peta Interaktif</a>
-    <a href="#deret-waktu" class="nav-link">Deret Waktu</a>
-    <a href="#fase" class="nav-link">Fase Siklon</a>
-    <a href="#metode" class="nav-link">Metode &amp; Data</a>
-    <a href="#kesimpulan" class="nav-link">Kesimpulan</a>
-  </div>
-  <div class="nav-actions">
-    <button class="btn btn-primary btn-sm" id="btn-open-export">Export Peta</button>
-    <button class="nav-burger" id="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+  <div class="nav-inner">
+    <a class="brand" href="#beranda">
+      <span class="brand-mark"></span>
+      <span class="brand-text">SEROJA<span class="brand-year">·2021</span></span>
+      <span class="brand-badge">IPB University</span>
+    </a>
+    <div class="nav-links" id="nav-links">
+      <a href="#beranda" class="nav-link active" data-i18n="nav.summary">Ringkasan</a>
+      <a href="#metode" class="nav-link" data-i18n="nav.method">Metode</a>
+      <a href="#peta" class="nav-link" data-i18n="nav.map">Peta</a>
+      <a href="#deret-waktu" class="nav-link" data-i18n="nav.series">Deret Waktu</a>
+      <a href="#kesimpulan" class="nav-link" data-i18n="nav.concl">Kesimpulan</a>
+    </div>
+    <div class="nav-actions">
+      <div class="lang-toggle" role="group" aria-label="Language">
+        <button class="lang-btn active" data-lang="id">ID</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+      </div>
+      <button class="theme-btn" id="btn-theme" aria-label="Toggle theme">
+        <svg class="ico-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="ico-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="btn btn-primary btn-sm" id="btn-open-export"><span data-i18n="nav.export">Export Peta</span></button>
+      <button class="nav-burger" id="nav-burger" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
   </div>
 </nav>
 
-<!-- ══ HERO: ANIMASI SIKLON SINEMATIK ══ -->
+<!-- ══ HERO EDITORIAL + KPI INSTAN ══ -->
 <header class="hero" id="beranda">
   <canvas id="intro-canvas"></canvas>
   <div class="hero-vignette"></div>
-  <div class="hero-inner">
-    <p class="hero-eyebrow reveal">Departemen Geofisika dan Meteorologi · IPB University</p>
-    <h1 class="hero-title reveal">Siklon Tropis <span class="grad-text">Seroja</span></h1>
-    <p class="hero-sub reveal">Menelusuri kelahiran, puncak, dan disipasi siklon tropis paling berdampak di Nusa Tenggara Timur — melalui klimatologi 1991–2020 berjendela bergerak 7-hari dan reanalisis atmosfer ERA5, 25 Maret – 13 April 2021.</p>
+  <div class="hero-inner container">
+    <p class="hero-eyebrow reveal" data-i18n="hero.eyebrow">Departemen Geofisika dan Meteorologi · IPB University</p>
+    <h1 class="hero-title reveal"><span data-i18n="hero.title.a">Siklon Tropis </span><span class="grad-text" data-i18n="hero.title.b">Seroja</span></h1>
+    <p class="hero-sub reveal" data-i18n="hero.sub">Kelahiran, puncak, dan disipasi siklon paling berdampak di NTT — melalui klimatologi ERA5 1991–2020 dan lintasan BoM, 25 Maret – 13 April 2021.</p>
     <div class="hero-cta reveal">
-      <a class="btn btn-primary" href="#peta">Jelajahi Dashboard <span class="arr">→</span></a>
-      <button class="btn btn-ghost" id="btn-replay-intro">↻ Putar Ulang Animasi</button>
+      <a class="btn btn-primary btn-lg" href="#peta"><span data-i18n="hero.cta">Eksplorasi Peta</span> <span class="arr">→</span></a>
+      <button class="btn btn-ghost" id="btn-replay-intro" data-i18n="hero.replay">↻ Putar Ulang Animasi</button>
+    </div>
+    <div class="hero-kpis">
+      <div class="kpi-card"><span class="kpi-v mono" id="stat-pres">967</span><span class="kpi-k" data-i18n="kpi.pres">Tekanan Minimum (hPa)</span></div>
+      <div class="kpi-card"><span class="kpi-v mono" id="stat-wind">33.4</span><span class="kpi-k" data-i18n="kpi.wind">Angin Puncak (m/s)</span></div>
+      <div class="kpi-card"><span class="kpi-v mono" id="stat-days">20</span><span class="kpi-k" data-i18n="kpi.days">Durasi Analisis (hari)</span></div>
+      <div class="kpi-card"><span class="kpi-v mono kpi-alert" id="stat-z">−10.8σ</span><span class="kpi-k" data-i18n="kpi.z">Anomali MSLP Puncak (σ)</span></div>
     </div>
   </div>
   <div class="hero-hud" id="hero-hud">
     <span class="hud-dot"></span>
     <span id="hud-text" class="mono">SIMULASI LINTASAN BOM · MEMUAT…</span>
   </div>
-  <a class="scroll-cue" href="#peta" aria-label="Gulir ke bawah"><span></span></a>
 </header>
 
 <main>
-  <!-- ══ STATISTIK KUNCI ══ -->
-  <section class="stats-strip">
-    <div class="stat-card reveal"><span class="stat-v mono" id="stat-pres">—</span><span class="stat-k">Tekanan minimum (hPa)</span></div>
-    <div class="stat-card reveal"><span class="stat-v mono" id="stat-wind">—</span><span class="stat-k">Angin puncak (m/s)</span></div>
-    <div class="stat-card reveal"><span class="stat-v mono" id="stat-days">20</span><span class="stat-k">Hari analisis harian</span></div>
-    <div class="stat-card reveal"><span class="stat-v mono" id="stat-z">—</span><span class="stat-k">Anomali MSLP puncak (σ)</span></div>
+  <!-- ══ 01 · PENDAHULUAN & METODOLOGI — TABBED BENTO ══ -->
+  <section id="metode" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-tag" data-i18n="s01.tag">01 · Pendahuluan &amp; Metodologi</span>
+        <h2 data-i18n="s01.h">Konteks Kajian &amp; Kerangka Analisis</h2>
+        <p data-i18n="s01.p">Tiga tab ringkas: mengapa Seroja langka, data dan parameter fisis yang dipakai, serta metode statistik dan alur pengolahannya.</p>
+      </div>
+      <div class="panel tabs-panel reveal">
+        <div class="tab-list" role="tablist">
+          <button class="tab-btn active" data-tab="tab-1" role="tab" aria-selected="true"><span class="tab-num">1</span><span data-i18n="tab.1">Latar Belakang &amp; Tujuan</span></button>
+          <button class="tab-btn" data-tab="tab-2" role="tab" aria-selected="false"><span class="tab-num">2</span><span data-i18n="tab.2">Data &amp; Parameter Fisis</span></button>
+          <button class="tab-btn" data-tab="tab-3" role="tab" aria-selected="false"><span class="tab-num">3</span><span data-i18n="tab.3">Metode Statistik &amp; Alur</span></button>
+        </div>
+
+        <div class="tab-panel active" id="tab-1" role="tabpanel">
+          <div class="t1-grid">
+            <div class="t1-prose">
+              <h3 data-i18n="t1.h1">Mengapa Seroja langka</h3>
+              <p data-i18n="t1.p1"></p>
+              <p data-i18n="t1.p2"></p>
+              <h3 data-i18n="t1.h2">Tujuan kajian</h3>
+              <p data-i18n="t1.p3"></p>
+            </div>
+            <aside class="domain-box">
+              <h4 data-i18n="t1.box.h">Wilayah Kajian</h4>
+              <div class="domain-row">
+                <span class="domain-k"><i class="domain-swatch sw-ntt"></i><span data-i18n="t1.box.ntt">Kotak NTT</span></span>
+                <span class="domain-v mono">118–126°BT · 8–13°LS <em>(8°×5°)</em></span>
+              </div>
+              <div class="domain-row">
+                <span class="domain-k"><i class="domain-swatch sw-reg"></i><span data-i18n="t1.box.reg">Konteks Regional</span></span>
+                <span class="domain-v mono">114–130°BT · 5–16°LS</span>
+              </div>
+              <div class="domain-params">
+                <span class="domain-lbl" data-i18n="t1.box.params">5 Parameter Kunci Siklogenesis</span>
+                <div class="param-badges">
+                  <span class="pbadge" style="--c:#fb923c">SST</span>
+                  <span class="pbadge" style="--c:#38bdf8">MSLP</span>
+                  <span class="pbadge" style="--c:#a3e635">VWS</span>
+                  <span class="pbadge" style="--c:#ec4899">ζ₈₅₀</span>
+                  <span class="pbadge" style="--c:#2dd4bf">RH₇₀₀</span>
+                </div>
+              </div>
+              <div class="domain-row domain-base">
+                <span class="domain-k" data-i18n="t1.box.base">Baseline klimatologi</span>
+                <span class="domain-v mono" data-i18n="t1.box.base.v">1991–2020 · jendela 7-hari</span>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-2" role="tabpanel">
+          <h3 class="tab-sub-h" data-i18n="t2.table.h">Sumber &amp; spesifikasi data</h3>
+          <div class="tbl-wrap">
+            <table class="data-tbl">
+              <thead><tr>
+                <th data-i18n="th.type">Jenis Data</th><th data-i18n="th.src">Sumber</th><th data-i18n="th.sres">Res. Spasial</th>
+                <th data-i18n="th.tres">Res. Temporal</th><th data-i18n="th.cover">Cakupan Waktu</th><th data-i18n="th.use">Kegunaan</th>
+              </tr></thead>
+              <tbody>
+                <tr><td><b data-i18n="r1.type"></b></td><td data-i18n="r1.src"></td><td class="mono" data-i18n="r1.sres"></td><td data-i18n="r1.tres"></td><td data-i18n="r1.cover"></td><td data-i18n="r1.use"></td></tr>
+                <tr><td><b data-i18n="r2.type"></b></td><td data-i18n="r2.src"></td><td class="mono" data-i18n="r2.sres"></td><td data-i18n="r2.tres"></td><td data-i18n="r2.cover"></td><td data-i18n="r2.use"></td></tr>
+                <tr><td><b data-i18n="r3.type"></b></td><td data-i18n="r3.src"></td><td class="mono" data-i18n="r3.sres"></td><td data-i18n="r3.tres"></td><td data-i18n="r3.cover"></td><td data-i18n="r3.use"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h3 class="tab-sub-h" data-i18n="t2.params.h">Lima parameter fisis &amp; ambang batasnya</h3>
+          <div class="param-mini-grid">
+            <div class="param-mini" style="--c:#fb923c"><span class="pm-ico">≈</span><h4 data-i18n="p.sst.h"></h4><p class="mono formula">SST ≥ 26,5 °C</p><p data-i18n="p.sst.b"></p></div>
+            <div class="param-mini" style="--c:#38bdf8"><span class="pm-ico">↓</span><h4 data-i18n="p.mslp.h"></h4><p class="mono formula">∂p/∂t ≪ 0</p><p data-i18n="p.mslp.b"></p></div>
+            <div class="param-mini" style="--c:#a3e635"><span class="pm-ico">⇅</span><h4 data-i18n="p.shear.h"></h4><p class="mono formula">VWS = √[(u₂₀₀−u₈₅₀)² + (v₂₀₀−v₈₅₀)²]</p><p data-i18n="p.shear.b"></p></div>
+            <div class="param-mini" style="--c:#ec4899"><span class="pm-ico">↻</span><h4 data-i18n="p.vort.h"></h4><p class="mono formula">ζ₈₅₀ = ∂v/∂x − ∂u/∂y</p><p data-i18n="p.vort.b"></p></div>
+            <div class="param-mini" style="--c:#2dd4bf"><span class="pm-ico">%</span><h4 data-i18n="p.rh.h"></h4><p class="mono formula">RH₇₀₀ → 100%</p><p data-i18n="p.rh.b"></p></div>
+          </div>
+        </div>
+
+        <div class="tab-panel" id="tab-3" role="tabpanel">
+          <h3 class="tab-sub-h" data-i18n="t3.steps.h">Alur pengolahan data — 5 langkah</h3>
+          <div class="stepper">
+            <div class="step"><span class="step-num">1</span><h4 data-i18n="st1.h"></h4><p data-i18n="st1.b"></p></div>
+            <div class="step"><span class="step-num">2</span><h4 data-i18n="st2.h"></h4><p data-i18n="st2.b"></p></div>
+            <div class="step"><span class="step-num">3</span><h4 data-i18n="st3.h"></h4><p data-i18n="st3.b"></p></div>
+            <div class="step"><span class="step-num">4</span><h4 data-i18n="st4.h"></h4><p data-i18n="st4.b"></p></div>
+            <div class="step"><span class="step-num">5</span><h4 data-i18n="st5.h"></h4><p data-i18n="st5.b"></p></div>
+          </div>
+          <h3 class="tab-sub-h" data-i18n="t3.f.h">Rumus inti</h3>
+          <div class="formula-grid">
+            <div class="formula-card">
+              <h4 data-i18n="f.c.h">Klimatologi harian</h4>
+              <p class="mono formula">μ_klim(x,y,d) = ⅐ Σₖ₌₋₃…₃ X̄(x,y,d+k)</p>
+              <p class="formula-note" data-i18n="f.c.note"></p>
+            </div>
+            <div class="formula-card">
+              <h4 data-i18n="f.z.h">Anomali terstandarisasi</h4>
+              <p class="mono formula">Z = (X₂₀₂₁ − μ_klim) / σ_klim</p>
+              <p class="formula-note" data-i18n="f.z.note"></p>
+            </div>
+            <div class="formula-card">
+              <h4 data-i18n="f.w.h">Rata-rata tertimbang luas</h4>
+              <p class="mono formula">X̄_NTT = Σ Xᵢⱼ·cos(φⱼ) / Σ cos(φⱼ)</p>
+              <p class="formula-note" data-i18n="f.w.note"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 
-  <!-- ══ PENDAHULUAN ══ -->
-  <section id="pendahuluan" class="section">
-    <div class="section-head reveal">
-      <span class="section-tag">01 · Konteks</span>
-      <h2>Latar Belakang &amp; Tujuan Kajian</h2>
-      <p>Mengapa siklon tropis sedekat ini dengan khatulistiwa begitu langka — dan mengapa Seroja justru terjadi.</p>
-    </div>
-    <div class="prose-grid">
-      <div class="panel prose-card reveal">
-        <h3>1.1 · Latar Belakang</h3>
-        <p>Siklon Tropis Seroja merupakan salah satu fenomena paling signifikan dan langka yang pernah melanda kepulauan Indonesia bagian selatan, khususnya Nusa Tenggara Timur (NTT) dan perairan sekitarnya, pada akhir Maret hingga pertengahan April 2021. Secara klimatologis, pembentukan dan penguatan siklon tropis di lintang sangat rendah (di bawah 10°LS) jarang terjadi karena kecilnya parameter gaya Coriolis (<span class="frm">f = 2Ω sin φ</span>) yang diperlukan untuk memicu rotasi awal pusaran atmosfer.</p>
-        <p>Namun kombinasi kondisi termodinamika laut yang hangat serta dinamika atmosfer skala sinoptik pada awal April 2021 memungkinkan sistem bibit tekanan rendah (<i>Tropical Low</i>) di sekitar Laut Timor dan Laut Sawu berkembang menjadi siklon tropis aktif. Selama fase pergerakan lambat dan kuasi-stasioner di perairan NTT, Seroja memicu cuaca ekstrem berupa hujan lebat berkepanjangan, angin kencang, dan gelombang tinggi yang berdampak luas di daratan maupun pesisir. Sistem kemudian bergerak ke barat daya menuju Samudra Hindia bagian tenggara, menguat, berbelok ke tenggara hingga melintas daratan Australia Barat, dan akhirnya meluruh pada <b>13 April 2021</b>.</p>
+  <!-- ══ 02 · PETA — COCKPIT 2 KOLOM ══ -->
+  <section id="peta" class="section section-alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-tag" data-i18n="s02.tag">02 · Spasial</span>
+        <h2 data-i18n="s02.h">Peta Dinamika Atmosfer</h2>
+        <p data-i18n="s02.p">Lima parameter ERA5 pada tiga lapisan analisis. Titik lintasan BoM tersingkap mengikuti tanggal — klik sebuah titik untuk melompat ke hari tersebut.</p>
       </div>
-      <div class="panel prose-card reveal">
-        <h3>1.2 · Tujuan &amp; Ruang Lingkup</h3>
-        <p>Menganalisis evolusi kondisi atmosfer dan laut harian selama siklus hidup lengkap Seroja pada periode <b>25 Maret – 13 April 2021</b> (00:00 UTC): dari fase pra-pembentukan (<i>bibit siklon</i>), intensifikasi dan dampak puncak di NTT, pergerakan ke Samudra Hindia, hingga peluruhan akhir.</p>
-        <ul class="scope-list">
-          <li>Kotak kajian <b>Wilayah NTT</b> 8°×5° (118–126°BT, 8–13°LS) dalam konteks regional 114–130°BT, 5–16°LS.</li>
-          <li>Lima parameter kunci siklogenesis: <span class="frm">SST</span>, <span class="frm">MSLP</span>, <span class="frm">VWS<sub>200–850</sub></span>, <span class="frm">ζ<sub>850</sub></span>, dan <span class="frm">RH<sub>700</sub></span>.</li>
-          <li>Klimatologi pembanding: komposit seluruh tahun 1991–2020 berjendela bergerak 7-hari — status filter ENSO pipeline tampil pada panel di section Deret Waktu.</li>
-        </ul>
+
+      <div class="cockpit reveal">
+        <div class="cockpit-map">
+          <div class="map-wrap">
+            <div id="map-plot"></div>
+            <canvas id="track-canvas"></canvas>
+            <div class="map-glass mono">
+              <div class="cb-head"><span id="cb-title">SST (°C)</span></div>
+              <div class="cb-bar" id="cb-bar"></div>
+              <div class="cb-scale"><span id="cb-min">20</span><span id="cb-mid">27</span><span id="cb-max">34</span></div>
+              <div class="cb-legend">
+                <span><i class="lg-box" style="border-color:#fde047"></i><span data-i18n="lg.sf">Storm-Following ±0,5°</span></span>
+                <span><i class="lg-box" style="border-color:#38bdf8"></i><span data-i18n="lg.ntt">Fixed NTT</span></span>
+              </div>
+              <div class="cb-legend cb-wind">
+                <span><i class="lg-dot" style="background:#93c5fd"></i>≤15</span>
+                <span><i class="lg-dot" style="background:#fde047"></i>≤25</span>
+                <span><i class="lg-dot" style="background:#fb923c"></i>≤32</span>
+                <span><i class="lg-dot" style="background:#f43f5e"></i>&gt;32 m/s</span>
+              </div>
+            </div>
+            <div class="track-tip" id="track-tip"></div>
+            <div class="load-box" id="map-loading">
+              <span class="spinner"></span>
+              <span class="load-lbl" data-i18n="load.map">Memuat dataset ERA5 &amp; BoM</span>
+              <div class="load-prog"><i id="map-prog"></i></div>
+              <span class="load-pct mono" id="map-pct">0%</span>
+              <button class="btn btn-primary btn-sm btn-retry" hidden data-i18n="load.retry">Muat Ulang</button>
+            </div>
+          </div>
+          <div class="timeline">
+            <button class="btn-icon" id="btn-prev" data-i18n-title="tl.prev" title="Hari sebelumnya">◀</button>
+            <button class="btn-play" id="btn-play"><span id="play-icon">▶</span><span id="play-text" data-i18n="tl.play">Putar</span></button>
+            <button class="btn-icon" id="btn-next" data-i18n-title="tl.next" title="Hari berikutnya">▶</button>
+            <select id="speed-select" class="select select-sm" data-i18n-title="tl.speed" title="Kecepatan">
+              <option value="1600">0.5×</option>
+              <option value="1000" selected>1×</option>
+              <option value="600">1.5×</option>
+              <option value="350">2.5×</option>
+            </select>
+            <div class="slider-wrap">
+              <input type="range" id="timeline-slider" min="0" max="19" value="0" step="1"/>
+              <div class="ticks" id="ticks"></div>
+            </div>
+            <span class="date-tag mono" id="date-tag">25 Mar</span>
+          </div>
+        </div>
+
+        <aside class="panel ctrl-card">
+          <h4 class="ctrl-h" data-i18n="ctrl.param">Parameter</h4>
+          <div class="var-pills" id="var-pills">
+            <button class="var-pill active" data-var="sst" style="--c:#fb923c"><i class="vp-dot"></i><span class="vp-name">SST</span><span class="vp-unit mono">°C</span><span class="vp-help" data-i18n-title="tip.sst">?</span></button>
+            <button class="var-pill" data-var="mslp" style="--c:#38bdf8"><i class="vp-dot"></i><span class="vp-name">MSLP</span><span class="vp-unit mono">hPa</span><span class="vp-help" data-i18n-title="tip.mslp">?</span></button>
+            <button class="var-pill" data-var="vort850" style="--c:#ec4899"><i class="vp-dot"></i><span class="vp-name">ζ₈₅₀</span><span class="vp-unit mono">10⁻⁵ s⁻¹</span><span class="vp-help" data-i18n-title="tip.vort">?</span></button>
+            <button class="var-pill" data-var="shear" style="--c:#a3e635"><i class="vp-dot"></i><span class="vp-name">VWS</span><span class="vp-unit mono">m/s</span><span class="vp-help" data-i18n-title="tip.shear">?</span></button>
+            <button class="var-pill" data-var="rh700" style="--c:#2dd4bf"><i class="vp-dot"></i><span class="vp-name">RH₇₀₀</span><span class="vp-unit mono">%</span><span class="vp-help" data-i18n-title="tip.rh">?</span></button>
+          </div>
+          <h4 class="ctrl-h" data-i18n="ctrl.layer">Lapisan Analisis</h4>
+          <div class="seg seg-block" data-seg="layer">
+            <button class="active" data-val="aktual" data-i18n="layer.aktual">Aktual</button>
+            <button data-val="klim" data-i18n="layer.klim">Klimatologi</button>
+            <button data-val="zscore" data-i18n="layer.z">Z-Score</button>
+          </div>
+          <h4 class="ctrl-h" data-i18n="ctrl.sampling">Mode Sampling</h4>
+          <div class="seg seg-block seg-stack" data-seg="ts">
+            <button class="active" data-val="storm_following" data-i18n="seg.sf">Storm-Following (R = 0,5°)</button>
+            <button data-val="fixed_ntt" data-i18n="seg.ntt">Fixed Box NTT</button>
+          </div>
+          <button class="accordion-btn" id="btn-viewopts" aria-expanded="false">
+            <span data-i18n="ctrl.viewopts">Opsi Tampilan</span><span class="acc-chev">▾</span>
+          </button>
+          <div class="accordion-body" id="viewopts">
+            <div class="seg seg-block" data-seg="render">
+              <button class="active" data-val="smooth" data-i18n="render.smooth">Halus</button>
+              <button data-val="contour" data-i18n="render.contour">Kontur</button>
+              <button data-val="grid" data-i18n="render.grid">Piksel</button>
+            </div>
+            <label class="chk"><input type="checkbox" id="chk-track" checked/> <span data-i18n="chk.track">Lintasan</span></label>
+            <label class="chk"><input type="checkbox" id="chk-area" checked/> <span data-i18n="chk.area">Area sampling</span></label>
+            <span class="render-note mono" id="render-note"></span>
+          </div>
+        </aside>
+
+        <aside class="panel telem-card">
+          <h4 class="ctrl-h" data-i18n="telem.h">Telemetri Harian</h4>
+          <div class="telem-grid">
+            <div class="telem"><span class="telem-k" data-i18n="telem.date">Tanggal</span><span class="telem-v mono" id="t-date">—</span><span class="phase-badge" id="t-phase">—</span></div>
+            <div class="telem"><span class="telem-k" data-i18n="telem.pos">Koordinat Pusat</span><span class="telem-v mono" id="t-pos">—</span><span class="telem-sub" id="t-sea"></span></div>
+            <div class="telem"><span class="telem-k" data-i18n="telem.bom">Intensitas BoM</span><span class="telem-v mono" id="t-bom">—</span></div>
+            <div class="telem"><span class="telem-k" id="t-param-k">SST</span><span class="telem-v mono accent" id="t-param-v">—</span><span class="telem-sub mono" id="t-param-sub"></span></div>
+          </div>
+        </aside>
       </div>
     </div>
   </section>
 
-  <!-- ══ PETA INTERAKTIF ══ -->
-  <section id="peta" class="section">
-    <div class="section-head reveal">
-      <span class="section-tag">02 · Spasial</span>
-      <h2>Peta Dinamika Atmosfer</h2>
-      <p>Lima parameter ERA5 pada tiga lapisan analisis. Geser waktu dan titik lintasan BoM tersingkap mengikuti tanggal — klik sebuah titik untuk melompat ke hari tersebut.</p>
-    </div>
-
-    <div class="panel reveal">
-      <div class="toolbar">
-        <select id="var-select" class="select" title="Parameter">
-          <option value="sst">SST — Suhu Permukaan Laut (°C)</option>
-          <option value="mslp">MSLP — Tekanan Permukaan Laut (hPa)</option>
-          <option value="vort850">Vortisitas 850 hPa (×10⁻⁵ s⁻¹)</option>
-          <option value="shear">Wind Shear 200–850 hPa (m/s)</option>
-          <option value="rh700">RH 700 hPa — Kelembapan (%)</option>
-        </select>
-        <div class="seg" data-seg="layer">
-          <button class="active" data-val="aktual">Aktual</button>
-          <button data-val="klim">Klimatologi</button>
-          <button data-val="zscore">Z-Score</button>
+  <!-- ══ 03 · DERET WAKTU & ANOMALI ══ -->
+  <section id="deret-waktu" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-tag" data-i18n="s03.tag">03 · Temporal</span>
+        <h2 data-i18n="s03.h">Deret Waktu &amp; Anomali</h2>
+        <p data-i18n="s03.p">Aktual 2021 vs klimatologi 1991–2020 (jendela bergerak 7-hari) dan anomali Z-score kelima variabel, 25 Maret – 13 April. Klik grafik untuk melompat ke tanggal tersebut.</p>
+        <div class="seg seg-center" data-seg="ts">
+          <button class="active" data-val="storm_following" data-i18n="seg.sf">Storm-Following (R = 0,5°)</button>
+          <button data-val="fixed_ntt" data-i18n="seg.ntt">Fixed Box NTT</button>
         </div>
-        <div class="seg" data-seg="render">
-          <button class="active" data-val="smooth">Halus</button>
-          <button data-val="contour">Kontur</button>
-          <button data-val="grid">Piksel</button>
-        </div>
-        <label class="chk"><input type="checkbox" id="chk-track" checked/> Lintasan</label>
-        <label class="chk"><input type="checkbox" id="chk-area" checked/> Area sampling</label>
-        <span class="render-note" id="render-note"></span>
+        <div class="enso-strip" id="enso-panel"></div>
       </div>
-
-      <div class="telemetry">
-        <div class="telem"><span class="telem-k">Tanggal</span><span class="telem-v mono" id="t-date">—</span><span class="phase-badge" id="t-phase">—</span></div>
-        <div class="telem"><span class="telem-k">Pusat</span><span class="telem-v mono" id="t-pos">—</span><span class="telem-sub" id="t-sea"></span></div>
-        <div class="telem"><span class="telem-k">Intensitas BoM</span><span class="telem-v mono" id="t-bom">—</span></div>
-        <div class="telem"><span class="telem-k" id="t-param-k">Parameter</span><span class="telem-v mono accent" id="t-param-v">—</span><span class="telem-sub mono" id="t-param-sub"></span></div>
-      </div>
-
-      <div class="map-wrap">
-        <div id="map-plot"></div>
-        <canvas id="track-canvas"></canvas>
-        <div class="map-legend mono">
-          <span><i style="border-color:#fde047"></i>Storm-Following ±0,5°</span>
-          <span><i style="border-color:#38bdf8"></i>Fixed NTT</span>
-          <span class="sep"></span>
-          <span><i class="dot" style="background:#93c5fd"></i>≤15</span>
-          <span><i class="dot" style="background:#fde047"></i>≤25</span>
-          <span><i class="dot" style="background:#fb923c"></i>≤32</span>
-          <span><i class="dot" style="background:#f43f5e"></i>&gt;32 m/s</span>
-        </div>
-        <div class="track-tip" id="track-tip"></div>
-        <div class="map-loading" id="map-loading"><span class="spinner"></span> Memuat dataset ERA5 &amp; BoM…</div>
-      </div>
-
-      <div class="timeline">
-        <button class="btn-icon" id="btn-prev" title="Hari sebelumnya">◀</button>
-        <button class="btn-play" id="btn-play"><span id="play-icon">▶</span><span id="play-text">Putar</span></button>
-        <button class="btn-icon" id="btn-next" title="Hari berikutnya">▶</button>
-        <select id="speed-select" class="select select-sm" title="Kecepatan">
-          <option value="1600">0.5×</option>
-          <option value="1000" selected>1×</option>
-          <option value="600">1.5×</option>
-          <option value="350">2.5×</option>
-        </select>
-        <div class="slider-wrap">
-          <input type="range" id="timeline-slider" min="0" max="19" value="0" step="1"/>
-          <div class="ticks" id="ticks"></div>
-        </div>
-        <span class="date-tag mono" id="date-tag">—</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- ══ DERET WAKTU ══ -->
-  <section id="deret-waktu" class="section section-alt">
-    <div class="section-head reveal">
-      <span class="section-tag">03 · Temporal</span>
-      <h2>Deret Waktu &amp; Anomali</h2>
-      <p>Kelima variabel sekaligus, 25 Maret – 13 April 2021: data mentah harian terhadap klimatologi 1991–2020 (jendela bergerak 7-hari), dan anomali Z-score dalam satu sumbu σ tanpa garis ambang. Klik grafik untuk melompat ke tanggal tersebut.</p>
-      <div class="seg seg-center" data-seg="ts">
-        <button class="active" data-val="storm_following">Storm-Following (R = 0,5°)</button>
-        <button data-val="fixed_ntt">Fixed Box NTT</button>
-      </div>
-      <div class="clim-bar" id="clim-bar">
+      <div class="series-tools reveal">
         <label class="switch">
-          <input type="checkbox" id="chk-climsmooth" checked>
+          <input type="checkbox" id="chk-thr2">
           <span class="sw-track"></span>
-          <span class="sw-lbl">Klimatologi halus</span>
+          <span class="sw-lbl" data-i18n="ts.thr">Tampilkan ambang ±2σ</span>
         </label>
-        <div class="clim-ctl">
-          <span class="ctl-lbl">Ambang buang spike</span>
-          <input type="range" id="clim-thr" min="0.4" max="2.5" step="0.1" value="1.0">
-          <b class="mono-val" id="clim-thr-val">1.0σ</b>
-        </div>
-        <div class="clim-ctl">
-          <span class="ctl-lbl">Jendela halus</span>
-          <select id="clim-win" class="select select-sm">
-            <option value="3">3 hari</option>
-            <option value="5">5 hari</option>
-            <option value="7" selected>7 hari</option>
-            <option value="9">9 hari</option>
-          </select>
-        </div>
-        <button class="btn-ghost" id="btn-clim-reset">Reset</button>
-        <p class="clim-note">Baseline pipeline: komposit seluruh tahun 1991–2020 berjendela bergerak 7-hari. Kontrol opsional ini membuang spike klimatologi antar-tahun (sinyal El Niño / La Niña) lalu menghaluskan kurva; Z-score deret waktu &amp; telemetri dihitung ulang terhadap baseline halus. Peta memakai baseline pipeline apa adanya.</p>
+        <button class="btn btn-ghost btn-sm" id="btn-csv">⬇ <span data-i18n="ts.csv">Export CSV</span></button>
       </div>
-      <div class="enso-panel" id="enso-panel"></div>
-    </div>
-    <div class="charts-grid">
-      <div class="panel chart-card reveal">
-        <div class="chart-head">
-          <div><h3>Data Mentah — Semua Variabel</h3><p>Aktual 2021 (garis penuh) vs klimatologi 1991–2020 (titik-titik). Lima panel bersumbu-x bersama, satuan tiap variabel di sisi kiri.</p></div>
-          <span class="chart-chip">25 MAR – 13 APR · 20 HARI</span>
+      <div class="charts-grid">
+        <div class="panel chart-card reveal">
+          <div class="chart-head">
+            <div><h3 data-i18n="chart1.h">Data Mentah — Lima Variabel</h3><p data-i18n="chart1.p">Aktual 2021 (garis penuh) vs klimatologi 1991–2020 (titik-titik). Lima panel bersumbu-x bersama.</p></div>
+            <span class="chart-chip" data-i18n="chart1.chip">25 MAR – 13 APR · 20 HARI</span>
+          </div>
+          <div class="chart-plot-wrap">
+            <div id="chart-top"></div>
+            <div class="load-box" id="chart-top-loading">
+              <span class="spinner"></span>
+              <span class="load-lbl" data-i18n="load.charts">Menyiapkan grafik deret waktu</span>
+              <button class="btn btn-primary btn-sm btn-retry" hidden data-i18n="load.retry">Muat Ulang</button>
+            </div>
+          </div>
         </div>
-        <div id="chart-top"></div>
-      </div>
-      <div class="panel chart-card reveal">
-        <div class="chart-head">
-          <div><h3>Anomali Z-Score — Semua Variabel</h3><p>Kelima variabel dalam satu sumbu σ, label langsung di ujung tiap garis. Tanpa ambang ±2σ — hanya garis nol (klimatologi).</p></div>
-          <span class="chart-chip chip-warn">TANPA AMBANG σ</span>
+        <div class="panel chart-card reveal">
+          <div class="chart-head">
+            <div><h3 data-i18n="chart2.h">Anomali Z-Score — Lima Variabel</h3><p data-i18n="chart2.p">Kelima variabel dalam satu sumbu σ dengan label langsung di ujung garis; garis nol = klimatologi.</p></div>
+            <span class="chart-chip chip-warn" id="thr-chip" data-i18n="chart2.chip.off">TANPA AMBANG σ</span>
+          </div>
+          <div class="chart-plot-wrap">
+            <div id="chart-bottom"></div>
+            <div class="load-box" id="chart-bottom-loading">
+              <span class="spinner"></span>
+              <span class="load-lbl" data-i18n="load.charts">Menyiapkan grafik deret waktu</span>
+              <button class="btn btn-primary btn-sm btn-retry" hidden data-i18n="load.retry">Muat Ulang</button>
+            </div>
+          </div>
         </div>
-        <div id="chart-bottom"></div>
       </div>
     </div>
   </section>
 
-  <!-- ══ FASE SIKLON ══ -->
-  <section id="fase" class="section">
-    <div class="section-head reveal">
-      <span class="section-tag">04 · Kronologi</span>
-      <h2>Empat Fase Evolusi Seroja</h2>
-      <p>Berdasarkan lintasan resmi BoM dan dinamika lima parameter atmosfer–laut, evolusi Seroja terbagi ke dalam empat fase utama. Setiap angka pada kartu dihitung langsung dari dataset dashboard ini agar konsisten dengan grafik — klik sebuah fase untuk membuka peta pada hari pertamanya.</p>
-    </div>
-    <div class="phase-track" id="phase-track"></div>
-  </section>
-
-  <!-- ══ METODE & DATA ══ -->
-  <section id="metode" class="section section-alt">
-    <div class="section-head reveal">
-      <span class="section-tag">05 · Metodologi</span>
-      <h2>Data &amp; Metode</h2>
-      <p>Seluruh analisis dibangun dari dua sumber data operasional, satu kerangka statistik klimatologi, dan alur pengolahan yang terdokumentasi.</p>
-    </div>
-
-    <div class="panel data-table reveal">
-      <h3>2.1 · Sumber &amp; Spesifikasi Data</h3>
-      <div class="tbl-wrap">
-        <table>
-          <thead><tr><th>Jenis Data</th><th>Sumber</th><th>Resolusi Spasial</th><th>Resolusi Temporal</th><th>Cakupan Waktu</th><th>Kegunaan dalam Kajian</th></tr></thead>
-          <tbody>
-            <tr><td><b>Reanalisis atmosfer &amp; laut (klimatologi)</b></td><td>ERA5 — ECMWF / Copernicus CDS</td><td class="mono">0,25° → grid web 0,5°</td><td>Harian (00:00 UTC)</td><td>Maret–April, jendela 1991–2020</td><td>Basis normal klimatologi (μ<sub>klim</sub>, σ<sub>klim</sub>) — komposit 1991–2020, jendela 7-hari</td></tr>
-            <tr><td><b>Reanalisis atmosfer &amp; laut (kejadian Seroja)</b></td><td>ERA5 — ECMWF / Copernicus CDS</td><td class="mono">0,25° → grid web 0,5°</td><td>Harian (00:00 UTC)</td><td>25 Maret – 13 April 2021</td><td>Kondisi sinoptik aktual selama siklus hidup Seroja</td></tr>
-            <tr><td><b>Best track siklon tropis</b></td><td>Bureau of Meteorology (BoM) Australia</td><td class="mono">Titik pusat (φ, λ)</td><td>6-jaman</td><td>25 Maret – 13 April 2021</td><td>Lintasan progresif, posisi pusat 00:00 UTC, fase intensitas</td></tr>
-          </tbody>
-        </table>
+  <!-- ══ 04 · EMPAT FASE ══ -->
+  <section id="fase" class="section section-alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-tag" data-i18n="s04.tag">04 · Kronologi</span>
+        <h2 data-i18n="s04.h">Empat Fase Evolusi Seroja</h2>
+        <p data-i18n="s04.p">Berdasarkan lintasan resmi BoM dan dinamika lima parameter. Setiap angka dihitung langsung dari dataset dashboard — klik fase untuk membuka peta pada hari pertamanya.</p>
       </div>
-    </div>
-
-    <h3 class="sub-h reveal">2.2 · Parameter Fisis</h3>
-    <div class="param-grid">
-      <div class="panel param-card reveal"><span class="method-ico" style="--c:#fb923c">≈</span><h4>SST — Suhu Permukaan Laut (°C)</h4><p>Energi termal permukaan laut yang menyuplai fluks bahang laten &amp; sensibel melalui evaporasi. Ambang klasik pendukung siklogenesis: <span class="frm">SST ≥ 26,5 °C</span>.</p></div>
-      <div class="panel param-card reveal"><span class="method-ico" style="--c:#38bdf8">↓</span><h4>MSLP — Tekanan Permukaan Laut (hPa)</h4><p>Pendalaman sistem tekanan rendah ditandai penurunan tajam MSLP yang memperkuat gradien tekanan horizontal dan konvergensi angin permukaan.</p></div>
-      <div class="panel param-card reveal"><span class="method-ico" style="--c:#a3e635">⇅</span><h4>VWS<sub>200–850</sub> — Geser Angin Vertikal (m/s)</h4><p class="mono formula">VWS = √[(u₂₀₀−u₈₅₀)² + (v₂₀₀−v₈₅₀)²]</p><p>Geser rendah (&lt; 10 m/s) diperlukan agar struktur inti hangat (<i>warm core</i>) tetap tegak dan tidak terdispersi.</p></div>
-      <div class="panel param-card reveal"><span class="method-ico" style="--c:#ec4899">↻</span><h4>ζ<sub>850</sub> — Vortisitas Relatif (×10⁻⁵ s⁻¹)</h4><p class="mono formula">ζ₈₅₀ = ∂v/∂x − ∂u/∂y</p><p>Di Belahan Bumi Selatan, rotasi siklonik (searah jarum jam) ditunjukkan nilai ζ850 yang negatif kuat.</p></div>
-      <div class="panel param-card reveal"><span class="method-ico" style="--c:#2dd4bf">%</span><h4>RH<sub>700</sub> — Kelembapan Relatif (%)</h4><p>Kelembapan troposfer tengah yang menjaga kolom konveksi tetap lembap dan mencegah pelemahan siklon akibat intrusi udara kering (<i>dry air intrusion</i>).</p></div>
-    </div>
-
-    <h3 class="sub-h reveal">2.3 · Metodologi Analisis Statistik &amp; Kartografi</h3>
-    <ol class="step-list">
-      <li class="panel reveal"><h4>Klimatologi harian jendela bergerak 7-hari</h4><p class="mono formula">μ<sub>klim</sub>(x,y,d) = ⅐ Σ<sub>k=−3…3</sub> X̄<sub>komposit</sub>(x,y,d+k)</p><p>Rata-rata (μ) dan simpangan baku (σ) tiap hari kalender dihitung berjendela 7 hari berpusat dari komposit seluruh tahun 1991–2020. Status filter ENSO pipeline ditampilkan apa adanya pada panel di section Deret Waktu; pembuangan spike berbasis ENSO dapat dilakukan interaktif lewat kontrol "Klimatologi halus".</p></li>
-      <li class="panel reveal"><h4>Anomali terstandarisasi (Z-Score)</h4><p class="mono formula">Z(x,y,t) = [X₂₀₂₁(x,y,t) − μ<sub>klim</sub>(x,y,DOY)] / σ<sub>klim</sub>(x,y,DOY)</p><p>Membandingkan objektif parameter bersatuan berbeda; |Z| &gt; 2 menandai penyimpangan ekstrem. Grafik anomali situs ini sengaja tampil tanpa garis ambang — seluruh struktur variabilitas terlihat.</p></li>
-      <li class="panel reveal"><h4>Rata-rata spasial tertimbang luas</h4><p class="mono formula">X̄<sub>NTT</sub>(t) = Σ X(xᵢ,yⱼ,t)·cos(φⱼ) / Σ cos(φⱼ)</p><p>Nilai harian kotak kajian NTT (118–126°BT, 8–13°LS) dibobot kosinus lintang untuk mengoreksi konvergensi meridian — deret yang sama yang ditampilkan mode <b>Fixed Box NTT</b>.</p></li>
-      <li class="panel reveal"><h4>Penghalusan spasial &amp; standar kartografi</h4><p>Skala warna seragam lintas 20 hari menjaga objektivitas perbandingan visual. Peta interaktif menginterpolasi grid dengan bilinear 4× bertopeng masker daratan mulus (gradasi kontinu ala Gouraud); export layout skripsi memakai gradien dan palet yang sama.</p></li>
-      <li class="panel reveal"><h4>Dua mode sampling</h4><p><b>Storm-following:</b> kotak ±0,5° mengikuti pusat siklon setiap hari (fraksi laut ≥ 50%) — menangkap dinamika inti. <b>Fixed NTT:</b> kotak tetap 118–126°BT, 8–13°LS — menangkap dampak regional.</p></li>
-    </ol>
-
-    <h3 class="sub-h reveal">2.4 · Alur Pengolahan Data</h3>
-    <div class="panel flow reveal">
-      <div class="flow-box"><b>1 · Akuisisi data mentah</b><span>ERA5 klimatologi (komposit 1991–2020) · ERA5 kejadian Seroja · Best track BoM (IDCKMSTM0S)</span></div>
-      <div class="flow-arrow">▼</div>
-      <div class="flow-box"><b>2 · Pra-pemrosesan &amp; standardisasi</b><span>Penyeragaman koordinat (lat, lon, time) · clipping RH 700 hPa (0–100%) · ekstraksi lintasan 00:00 UTC</span></div>
-      <div class="flow-arrow">▼</div>
-      <div class="flow-split">
-        <div class="flow-box"><b>3 · Statistik klimatologi</b><span>μ &amp; σ jendela bergerak 7-hari · anomali Z-score harian tiap titik grid</span></div>
-        <div class="flow-box"><b>4 · Analisis deret waktu</b><span>Subsetting kotak NTT · rata-rata tertimbang cos(φ) · identifikasi ekstrem harian</span></div>
-      </div>
-      <div class="flow-arrow">▼</div>
-      <div class="flow-box"><b>5 · Visualisasi &amp; evaluasi</b><span>Peta interaktif halus 20 hari × 3 lapisan · export layout skripsi · deret waktu 5 variabel · analisis 4 fase siklus hidup</span></div>
+      <div class="phase-track" id="phase-track"></div>
     </div>
   </section>
 
-  <!-- ══ KESIMPULAN ══ -->
-  <section id="kesimpulan" class="section section-alt">
-    <div class="section-head reveal">
-      <span class="section-tag">06 · Sintesis</span>
-      <h2>Kesimpulan</h2>
-      <p>Tiga temuan utama kajian — seluruh angka dihitung langsung dari dataset dashboard agar konsisten dengan grafik interaktif.</p>
-    </div>
-    <ol class="concl-list">
-      <li class="panel reveal">Siklon Tropis Seroja (25 Maret – 13 April 2021) berkembang dari bibit tekanan rendah di perairan Laut Timor–Sawu akibat dukungan suhu permukaan laut yang sangat hangat (<b class="mono hl" id="k-sst">—</b>), melemahnya geser angin vertikal di inti (<b class="mono hl" id="k-shear">—</b>), serta melimpahnya kelembapan troposfer tengah (<b class="mono hl" id="k-rh">—</b>).</li>
-      <li class="panel reveal">Dampak sinoptik paling ekstrem di kotak kajian Wilayah NTT (118–126°BT, 8–13°LS) terjadi pada <b>04–05 April 2021</b>: MSLP inti <b class="mono hl" id="k-mslp">—</b> dan vortisitas siklonik lapisan bawah <b class="mono hl" id="k-vort">—</b> dengan anomali Z &lt; −3σ, diikuti pendinginan permukaan laut (<i>cold wake</i>) regional hingga <b class="mono hl" id="k-wake">—</b>.</li>
-      <li class="panel reveal">Setelah bergerak ke barat daya menuju Samudra Hindia (06–10 April) dan mendarat di Australia Barat (11 April), peningkatan tajam geser angin vertikal (<b class="mono hl" id="k-shear4">—</b>), intrusi udara kering (<b class="mono hl" id="k-rh4">—</b>), dan gesekan daratan meluruhkan sistem hingga berakhir sepenuhnya pada <b>13 April 2021</b>.</li>
-    </ol>
-    <div class="panel refs reveal">
-      <h3>Referensi</h3>
-      <ol>
-        <li>Bureau of Meteorology (BoM). (2021). <i>Australian Tropical Cyclone Best Track Database (IDCKMSTM0S.csv — Tropical Cyclone Seroja)</i>. Australian Government Bureau of Meteorology.</li>
-        <li>Hersbach, H., et al. (2020). The ERA5 global reanalysis. <i>Quarterly Journal of the Royal Meteorological Society</i>, 146(730), 1999–2049. doi:10.1002/qj.3803</li>
-        <li>Latos, B., et al. (2023). The role of equatorial waves in the genesis of Tropical Cyclone Seroja (2021). <i>Communications Earth &amp; Environment</i>, 4, 214. doi:10.1038/s43247-023-00877-2</li>
+  <!-- ══ 05 · KESIMPULAN & REFERENSI ══ -->
+  <section id="kesimpulan" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-tag" data-i18n="s05.tag">05 · Sintesis</span>
+        <h2 data-i18n="s05.h">Kesimpulan &amp; Referensi</h2>
+        <p data-i18n="s05.p">Tiga temuan utama — seluruh angka dihitung langsung dari dataset dashboard agar konsisten dengan grafik interaktif.</p>
+      </div>
+      <ol class="concl-list">
+        <li class="panel reveal"><span data-i18n="c1a"></span><b class="mono hl" id="k-sst">≥ 29.6 °C</b><span data-i18n="c1b"></span><b class="mono hl" id="k-shear">8.9 m/s (04 Apr)</b><span data-i18n="c1c"></span><b class="mono hl" id="k-rh">94.8% (04 Apr)</b><span data-i18n="c1d"></span></li>
+        <li class="panel reveal"><span data-i18n="c2a"></span><b class="mono hl" id="k-mslp">995.8 hPa (05 Apr)</b><span data-i18n="c2b"></span><b class="mono hl" id="k-vort">−7.3 ×10⁻⁵ s⁻¹ (04 Apr)</b><span data-i18n="c2c"></span><b class="mono hl" id="k-wake">0.86 °C</b><span data-i18n="c2d"></span></li>
+        <li class="panel reveal"><span data-i18n="c3a"></span><b class="mono hl" id="k-shear4">62.5 m/s</b><span data-i18n="c3b"></span><b class="mono hl" id="k-rh4">97.8% → 8.7%</b><span data-i18n="c3c"></span></li>
       </ol>
+      <div class="panel refs reveal">
+        <h3 data-i18n="refs.h">Referensi</h3>
+        <ol>
+          <li data-i18n="ref.1"></li>
+          <li data-i18n="ref.2"></li>
+          <li data-i18n="ref.3"></li>
+        </ol>
+      </div>
     </div>
   </section>
 </main>
 
 <footer>
-  <div class="foot-grid">
+  <div class="container foot-grid">
     <div>
       <div class="brand foot-brand"><span class="brand-mark"></span><span class="brand-text">SEROJA<span class="brand-year">·2021</span></span></div>
-      <p>Analisis Klimatologi &amp; Dinamika Atmosfer Siklon Tropis Seroja.<br/>Departemen Geofisika dan Meteorologi, FMIPA — Institut Pertanian Bogor, 2026.</p>
+      <p data-i18n="foot.desc">Klimatologi Tropika.<br/>Departemen Geofisika dan Meteorologi, FMIPA — Institut Pertanian Bogor, 2026.</p>
     </div>
     <div class="foot-src">
-      <span class="telem-k">Sumber data</span>
-      <p>ECMWF ERA5 Reanalysis (1991–2021)<br/>BoM Australia Best Track (IDCKMSTM0S)<br/>Klimatologi 1991–2020 · jendela bergerak 7-hari</p>
+      <span class="telem-k" data-i18n="foot.src">Sumber data</span>
+      <p data-i18n="foot.srcbody">ECMWF ERA5 Reanalysis (1991–2021)<br/>BoM Australia Best Track (IDCKMSTM0S)<br/>Klimatologi 1991–2020 · jendela bergerak 7-hari</p>
     </div>
   </div>
 </footer>
@@ -321,24 +392,25 @@
 <div class="modal-overlay" id="export-modal">
   <div class="modal-window">
     <div class="modal-header">
-      <h2>Export Layout Peta Standar Skripsi IPB <span class="mono dim">1600 × 1130 px</span></h2>
-      <button class="btn-close" id="btn-close-modal" aria-label="Tutup">×</button>
+      <h2><span data-i18n="modal.h">Export Layout Peta Standar Skripsi IPB</span> <span class="mono dim">1600 × 1130 px</span></h2>
+      <button class="btn-close" id="btn-close-modal" data-i18n-title="modal.close" aria-label="Tutup">×</button>
     </div>
     <div class="modal-body">
       <div class="export-inputs">
-        <label>Kelompok <input type="text" id="input-kelompok" placeholder="Contoh: 13"/></label>
-        <label class="grow">Mata Kuliah <input type="text" id="input-matkul" placeholder="Contoh: Analisis Spasial Kebumian"/></label>
-        <span class="dim small">Tersimpan otomatis di perangkat</span>
+        <label><span data-i18n="modal.kel">Kelompok</span> <input type="text" id="input-kelompok" data-i18n-ph="modal.kelph" placeholder="Contoh: 13"/></label>
+        <label class="grow"><span data-i18n="modal.mk">Mata Kuliah</span> <input type="text" id="input-matkul" data-i18n-ph="modal.mkph" placeholder="Contoh: Analisis Spasial Kebumian"/></label>
+        <span class="dim small" data-i18n="modal.saved">Tersimpan otomatis di perangkat</span>
       </div>
       <div class="canvas-frame"><canvas id="export-canvas" width="1600" height="1130"></canvas></div>
     </div>
     <div class="modal-footer">
-      <span class="dim small">Kaidah kartografis Departemen Geofisika dan Meteorologi, IPB University</span>
-      <button class="btn btn-primary" id="btn-download">Unduh PNG Resolusi Tinggi</button>
+      <span class="dim small" data-i18n="modal.note">Kaidah kartografis Departemen Geofisika dan Meteorologi, IPB University</span>
+      <button class="btn btn-primary" id="btn-download" data-i18n="modal.dl">Unduh PNG Resolusi Tinggi</button>
     </div>
   </div>
 </div>
 
+<script src="i18n.js"></script>
 <script src="intro.js"></script>
 <script src="app.js"></script>
 </body>

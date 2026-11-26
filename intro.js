@@ -69,11 +69,11 @@
     ctx.fillStyle = 'rgba(160,205,255,0.3)'; ctx.font = '10px "JetBrains Mono",monospace';
     for (let lon = 100; lon <= 140; lon += 5) {
       const p = proj(lon, -2); ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, H); ctx.stroke();
-      ctx.fillText(lon + '°BT', p.x + 4, H - 10);
+      ctx.fillText(lon + '°' + (window.I18N ? I18N.t('ax.lon') : 'BT'), p.x + 4, H - 10);
     }
     for (let lat = -5; lat >= -35; lat -= 5) {
       const p = proj(98, lat); ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(W, p.y); ctx.stroke();
-      ctx.fillText(Math.abs(lat) + '°LS', 10, p.y - 5);
+      ctx.fillText(Math.abs(lat) + '°' + (window.I18N ? I18N.t('ax.lat') : 'LS'), 10, p.y - 5);
     }
     ctx.restore();
 
@@ -177,7 +177,8 @@
     // HUD live (5×/detik)
     if (ts - lastHud > 200 && hud) {
       lastHud = ts;
-      hud.textContent = `SIMULASI LINTASAN BOM · ${Math.abs(lat).toFixed(1)}°LS ${lon.toFixed(1)}°BT · ${Math.round(pres)} hPa · ANGIN ${wind.toFixed(1)} m/s`;
+      const L = window.I18N;
+      hud.textContent = `${L ? L.t('hero.hud') : 'SIMULASI LINTASAN BOM'} · ${Math.abs(lat).toFixed(1)}°${L ? L.t('ax.lat') : 'LS'} ${lon.toFixed(1)}°${L ? L.t('ax.lon') : 'BT'} · ${Math.round(pres)} hPa · ${L ? L.t('hero.wind') : 'ANGIN'} ${wind.toFixed(1)} m/s`;
     }
   }
 
