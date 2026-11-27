@@ -362,9 +362,9 @@ function updateTelemetry() {
   const badge = $('#t-phase');
   badge.textContent = I18N.t('phase.word') + ' ' + (pi + 1) + ' · ' + I18N.t('phase.' + pi + '.s');
   badge.style.cssText = `color:${PHASES4[pi].c};border-color:${PHASES4[pi].c}55;background:${PHASES4[pi].c}1f`;
-  $('#t-pos').textContent = `${Math.abs(d.lat_c).toFixed(2)}°${I18N.t('ax.lat')}, ${d.lon_c.toFixed(2)}°${I18N.t('ax.lon')}`;
+  $('#t-pos').innerHTML = `${Math.abs(d.lat_c).toFixed(2)}°<button class="gt" data-gloss="latlon">${I18N.t('ax.lat')}</button>, ${d.lon_c.toFixed(2)}°<button class="gt" data-gloss="latlon">${I18N.t('ax.lon')}</button>`;
   $('#t-sea').textContent = `${I18N.t('telem.sea')} ${(d.sea_fraction * 100).toFixed(0)}%`;
-  $('#t-bom').textContent = (d.wind !== null && d.pres !== null) ? `${d.wind.toFixed(1)} m/s · ${d.pres} hPa` : '—';
+  $('#t-bom').innerHTML = (d.wind !== null && d.pres !== null) ? `${d.wind.toFixed(1)} <button class="gt" data-gloss="ms">m/s</button> · ${d.pres} <button class="gt" data-gloss="hpa">hPa</button>` : '—';
   const ts = D.timeseries[S.ts][S.var], a = ts.actual[S.day], c = ts.clim[S.day], z = ts.zscore[S.day];
   $('#t-param-k').textContent = v.short;
   if (a === null || a === undefined) {
@@ -373,7 +373,7 @@ function updateTelemetry() {
   } else {
     $('#t-param-v').textContent = `${a.toFixed(2)} ${v.unit}`;
     const zc = z >= 2 ? 'var(--danger)' : z <= -2 ? 'var(--info)' : 'var(--success)';
-    $('#t-param-sub').innerHTML = `${I18N.t('telem.klim')} ${c.toFixed(2)} · <b style="color:${zc}">${z > 0 ? '+' : ''}${z.toFixed(2)}σ</b>`;
+    $('#t-param-sub').innerHTML = `${I18N.t('telem.klim')} ${c.toFixed(2)} · <b style="color:${zc}">${z > 0 ? '+' : ''}${z.toFixed(2)}<button class="gt" data-gloss="sigma">σ</button></b>`;
   }
 }
 
