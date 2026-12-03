@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <title>Siklon Tropis Seroja (2021) — Analisis Klimatologi ERA5 &amp; BoM</title>
-<meta name="description" content="Dashboard interaktif analisis klimatologi 30 tahun (1991–2020, jendela bergerak 7-hari) dan dinamika atmosfer Siklon Tropis Seroja 2021 — ERA5 & BoM Best Track. Departemen Geofisika dan Meteorologi, IPB University."/>
+<meta name="description" content="Dashboard interaktif analisis klimatologi 30 tahun (1991–2020, jendela bergerak 7-hari), dinamika atmosfer, dan dampak bencana Siklon Tropis Seroja 2021 — ERA5, BoM Best Track, BNPB/AHA Centre. Departemen Geofisika dan Meteorologi, IPB University."/>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('seroja_theme')==='light'?'light':'dark';}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
@@ -28,6 +28,7 @@
       <a href="#metode" class="nav-link" data-i18n="nav.method">Metode</a>
       <a href="#peta" class="nav-link" data-i18n="nav.map">Peta</a>
       <a href="#deret-waktu" class="nav-link" data-i18n="nav.series">Deret Waktu</a>
+      <a href="#dampak" class="nav-link" data-i18n="nav.impact">Dampak</a>
       <a href="#kesimpulan" class="nav-link" data-i18n="nav.concl">Kesimpulan</a>
     </div>
     <div class="nav-actions">
@@ -360,11 +361,171 @@
     </div>
   </section>
 
-  <!-- ══ 05 · KESIMPULAN & REFERENSI ══ -->
-  <section id="kesimpulan" class="section">
+  <!-- ══ 05 · DAMPAK BENCANA ══ -->
+  <section id="dampak" class="section">
     <div class="container">
       <div class="section-head reveal">
-        <span class="section-tag" data-i18n="s05.tag">05 · Sintesis</span>
+        <span class="section-tag" data-i18n="imp.tag">05 · Dampak</span>
+        <h2 data-i18n="imp.h">Dampak Bencana di NTT</h2>
+        <p data-i18n="imp.p">Ringkasan korban, kerusakan rumah, dan curah hujan ekstrem Siklon Tropis Seroja — data BNPB/AHA Centre per 11 April 2021.</p>
+      </div>
+
+      <div class="impact-kpis reveal">
+        <div class="impact-kpi" style="--c:var(--accent-primary)">
+          <span class="impact-kpi-v mono">18</span>
+          <span class="impact-kpi-k" data-i18n="imp.k1">Kabupaten/Kota Terdampak</span>
+        </div>
+        <div class="impact-kpi" style="--c:var(--accent-alert)">
+          <span class="impact-kpi-v mono">175</span>
+          <span class="impact-kpi-k" data-i18n="imp.k2">Meninggal</span>
+        </div>
+        <div class="impact-kpi" style="--c:var(--accent-amber)">
+          <span class="impact-kpi-v mono">45</span>
+          <span class="impact-kpi-k" data-i18n="imp.k3">Hilang</span>
+        </div>
+        <div class="impact-kpi" style="--c:var(--accent-primary)">
+          <span class="impact-kpi-v mono">390.334</span>
+          <span class="impact-kpi-k" data-i18n="imp.k4">Warga Terdampak</span>
+        </div>
+        <div class="impact-kpi" style="--c:var(--accent-teal)">
+          <span class="impact-kpi-v mono">547 <small>mm</small></span>
+          <span class="impact-kpi-k" data-i18n="imp.k5">Hujan Kupang / 48 Jam</span>
+        </div>
+      </div>
+
+      <div class="panel impact-tabs-panel reveal">
+        <div class="impact-tab-list" role="tablist">
+          <button class="impact-tab-btn active" data-tab="imp-tab-1" role="tab" aria-selected="true"><span class="tab-num">1</span><span data-i18n="imp.t1.h">Korban Jiwa &amp; Pengungsi</span></button>
+          <button class="impact-tab-btn" data-tab="imp-tab-2" role="tab" aria-selected="false"><span class="tab-num">2</span><span data-i18n="imp.t2.h">Kerusakan Rumah Terparah</span></button>
+          <button class="impact-tab-btn" data-tab="imp-tab-3" role="tab" aria-selected="false"><span class="tab-num">3</span><span data-i18n="imp.t3.h">Curah Hujan Ekstrem</span></button>
+        </div>
+        <div class="impact-tab-panel active" id="imp-tab-1" role="tabpanel">
+        <div class="impact-card-head">
+          <div>
+            <h3 data-i18n="imp.t1.h">Korban Jiwa &amp; Pengungsi</h3>
+            <p data-i18n="imp.t1.p">Per kabupaten/kota di NTT. Data Pusdalops BNPB per 11 April 2021 pukul 14.00 WIB.</p>
+          </div>
+          <span class="impact-chip" style="--c:var(--accent-alert)" data-i18n="imp.t1.chip">175 MENINGGAL</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data-tbl impact-tbl impact-tbl--num">
+            <thead><tr>
+              <th data-i18n="imp.th.region">Kabupaten/Kota</th>
+              <th data-i18n="imp.th.dead">Meninggal</th>
+              <th data-i18n="imp.th.missing">Hilang</th>
+              <th data-i18n="imp.th.injured">Luka</th>
+              <th data-i18n="imp.th.displaced">Mengungsi</th>
+              <th data-i18n="imp.th.affected">Warga Terdampak</th>
+            </tr></thead>
+            <tbody>
+              <tr class="is-top"><td><b>Flores Timur</b></td><td class="mono">72</td><td class="mono">2</td><td class="mono">73</td><td class="mono">1.389</td><td class="mono">95.626</td></tr>
+              <tr class="is-top"><td><b>Lembata</b></td><td class="mono">46</td><td class="mono">22</td><td class="mono">49</td><td class="mono">2.345</td><td class="mono">–</td></tr>
+              <tr class="is-top"><td><b>Alor</b></td><td class="mono">28</td><td class="mono">13</td><td class="mono">25</td><td class="mono">299</td><td class="mono">155.412</td></tr>
+              <tr><td>Kupang</td><td class="mono">12</td><td class="mono">3</td><td class="mono">–</td><td class="mono">1.942</td><td class="mono">–</td></tr>
+              <tr><td>Kota Kupang</td><td class="mono">6</td><td class="mono">–</td><td class="mono">8</td><td class="mono">–</td><td class="mono">50.605</td></tr>
+              <tr><td>Malaka</td><td class="mono">6</td><td class="mono">–</td><td class="mono">–</td><td class="mono">214</td><td class="mono">2.000 KK</td></tr>
+              <tr><td>Sabu Raijua</td><td class="mono">3</td><td class="mono">5</td><td class="mono">–</td><td class="mono">346</td><td class="mono">3.800</td></tr>
+              <tr><td>Ende</td><td class="mono">1</td><td class="mono">–</td><td class="mono">–</td><td class="mono">34</td><td class="mono">1.401</td></tr>
+              <tr><td>Sikka</td><td class="mono">1</td><td class="mono">–</td><td class="mono">–</td><td class="mono">–</td><td class="mono">–</td></tr>
+              <tr><td>Ngada</td><td class="mono">–</td><td class="mono">–</td><td class="mono">3</td><td class="mono">–</td><td class="mono">866</td></tr>
+              <tr><td>Rote Ndao</td><td class="mono">–</td><td class="mono">–</td><td class="mono">5</td><td class="mono">695</td><td class="mono">–</td></tr>
+              <tr><td>Sumba Timur</td><td class="mono">–</td><td class="mono">–</td><td class="mono">–</td><td class="mono">219</td><td class="mono">77.310</td></tr>
+              <tr><td>Sumba Barat</td><td class="mono">–</td><td class="mono">–</td><td class="mono">–</td><td class="mono">80</td><td class="mono">284</td></tr>
+              <tr><td>Sumba Barat Daya</td><td class="mono">–</td><td class="mono">–</td><td class="mono">2</td><td class="mono">–</td><td class="mono">–</td></tr>
+              <tr><td>Sumba Tengah</td><td class="mono">–</td><td class="mono">–</td><td class="mono">–</td><td class="mono">–</td><td class="mono">150</td></tr>
+              <tr><td>Belu*</td><td class="mono">–</td><td class="mono">–</td><td class="mono">–</td><td class="mono">272</td><td class="mono">2.080</td></tr>
+              <tr><td>Timor Tengah Utara</td><td class="mono">–</td><td class="mono">–</td><td class="mono">–</td><td class="mono">156</td><td class="mono">3.489</td></tr>
+              <tr><td>Timor Tengah Selatan</td><td class="mono">–</td><td class="mono">–</td><td class="mono">–</td><td class="mono">678</td><td class="mono">5.198</td></tr>
+              <tr class="is-total"><td data-i18n="imp.total">Total Provinsi (BNPB)</td><td class="mono">175</td><td class="mono">45</td><td class="mono">162</td><td class="mono">±16.016</td><td class="mono">390.334</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="impact-src" data-i18n="imp.t1.src">Sumber: AHA Centre (2021). Tanda – = tidak dilaporkan; KK = kepala keluarga; * nama kabupaten ditafsirkan dari urutan pelaporan.</p>
+        </div>
+
+        <div class="impact-tab-panel" id="imp-tab-2" role="tabpanel">
+        <div class="impact-card-head">
+          <div>
+            <h3 data-i18n="imp.t2.h">Kerusakan Rumah Terparah</h3>
+            <p data-i18n="imp.t2.p">Enam kabupaten/kota dengan jumlah rumah rusak berat tertinggi.</p>
+          </div>
+          <span class="impact-chip" style="--c:var(--accent-amber)" data-i18n="imp.t2.chip">6 WILAYAH</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data-tbl impact-tbl impact-tbl--num">
+            <thead><tr>
+              <th data-i18n="imp.th.region">Kabupaten/Kota</th>
+              <th data-i18n="imp.th.heavy">Rusak Berat</th>
+              <th data-i18n="imp.th.medium">Rusak Sedang</th>
+              <th data-i18n="imp.th.light">Rusak Ringan</th>
+              <th data-i18n="imp.th.house">Rumah Terdampak</th>
+            </tr></thead>
+            <tbody>
+              <tr><td><b>Kabupaten Kupang</b></td><td class="mono">3.540</td><td class="mono">963</td><td class="mono">2.043</td><td class="mono">6.546</td></tr>
+              <tr><td><b>Alor</b></td><td class="mono">669</td><td class="mono">438</td><td class="mono">856</td><td class="mono">32.539</td></tr>
+              <tr><td><b>Rote Ndao</b></td><td class="mono">635</td><td class="mono">736</td><td class="mono">1.523</td><td class="mono">–</td></tr>
+              <tr><td><b>Malaka</b></td><td class="mono">428</td><td class="mono">–</td><td class="mono">3.848</td><td class="mono">4.382</td></tr>
+              <tr><td><b>Lembata</b></td><td class="mono">346</td><td class="mono">–</td><td class="mono">343</td><td class="mono">–</td></tr>
+              <tr><td><b>Sumba Timur</b></td><td class="mono">250</td><td class="mono">–</td><td class="mono">–</td><td class="mono">5.123</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="impact-src" data-i18n="imp.t2.src">Sumber: AHA Centre (2021), data Pusdalops BNPB per 11 April 2021.</p>
+        </div>
+
+        <div class="impact-tab-panel" id="imp-tab-3" role="tabpanel">
+        <div class="impact-card-head">
+          <div>
+            <h3 data-i18n="imp.t3.h">Curah Hujan Ekstrem</h3>
+            <p data-i18n="imp.t3.p">Hujan dan gelombang laut selama periode Seroja.</p>
+          </div>
+          <span class="impact-chip" style="--c:var(--accent-teal)" data-i18n="imp.t3.chip">547 MM / 48 JAM</span>
+        </div>
+        <div class="tbl-wrap">
+          <table class="data-tbl impact-tbl impact-tbl--rain">
+            <thead><tr>
+              <th data-i18n="imp.th.location">Lokasi/Wilayah</th>
+              <th data-i18n="imp.th.value">Nilai</th>
+              <th data-i18n="imp.th.period">Periode</th>
+              <th data-i18n="imp.th.type">Jenis Data</th>
+              <th data-i18n="imp.th.source">Sumber</th>
+            </tr></thead>
+            <tbody>
+              <tr><td>Bandara El Tari, Kupang</td><td class="mono"><b>547 mm</b></td><td data-i18n="imp.period.48h">48 jam hingga 00 UTC 5 Apr</td><td data-i18n="imp.type.obs">Observasi stasiun</td><td>Bachmeier (2021)</td></tr>
+              <tr><td>Bandara El Tari, Kupang</td><td class="mono">106 mm (6 jam) · 80 mm (3 jam)</td><td data-i18n="imp.period.4apr">00–06 UTC 4 Apr</td><td data-i18n="imp.type.obs">Observasi stasiun</td><td>Bachmeier (2021)</td></tr>
+              <tr><td data-i18n="imp.loc.box">Kotak 118,5–125,5°BT, 7,5–12,5°LS</td><td class="mono" data-i18n="imp.val.box">&gt;100 mm/hari (sebelumnya &lt;60 mm/hari)</td><td data-i18n="imp.period.45apr">4–5 Apr</td><td data-i18n="imp.type.gsmap">Estimasi satelit GSMaP</td><td>Sekaranom <i>et al.</i> (2021)</td></tr>
+              <tr><td data-i18n="imp.loc.wtimor">Timor Barat</td><td class="mono">300–400 mm</td><td data-i18n="imp.period.7d">7 hari hingga 00 UTC 5 Apr</td><td data-i18n="imp.type.cmorph">Estimasi satelit CMORPH</td><td>Bachmeier (2021)</td></tr>
+              <tr><td data-i18n="imp.loc.waters">Perairan Kupang–Rote &amp; selatan NTT</td><td class="mono" data-i18n="imp.val.wave">Gelombang 4,0–6,0 m</td><td data-i18n="imp.period.forecast">Prakiraan 4 Apr</td><td data-i18n="imp.type.forecast">Prakiraan BMKG</td><td>BMKG (2021)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="impact-src" data-i18n="imp.t3.src">Keterangan: kriteria hujan harian ekstrem BMKG adalah &gt;150 mm.</p>
+        </div>
+      </div>
+
+      <div class="impact-notes reveal">
+        <div class="impact-note">
+          <span class="impact-note-ico">!</span>
+          <p data-i18n="imp.n1">Angka dampak berasal dari data sekunder BNPB dan belum final; setiap angka perlu dibaca bersama tanggal rilisnya.</p>
+        </div>
+        <div class="impact-note">
+          <span class="impact-note-ico">i</span>
+          <p data-i18n="imp.n2">Data hujan stasiun hanya tersedia untuk Kupang; wilayah lain memakai estimasi satelit.</p>
+        </div>
+        <div class="impact-note">
+          <span class="impact-note-ico">*</span>
+          <p data-i18n="imp.n3">Peta BNPB menandai Timor Tengah Selatan sebagai tidak terdampak, padahal tabel mencatat pengungsi di sana.</p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══ 06 · KESIMPULAN & REFERENSI ══ -->
+  <section id="kesimpulan" class="section section-alt">
+    <div class="container">
+      <div class="section-head reveal">
+        <span class="section-tag" data-i18n="s05.tag">06 · Sintesis</span>
         <h2 data-i18n="s05.h">Kesimpulan &amp; Referensi</h2>
         <p data-i18n="s05.p">Tiga temuan utama — seluruh angka dihitung langsung dari dataset dashboard agar konsisten dengan grafik interaktif.</p>
       </div>
@@ -379,6 +540,11 @@
           <li data-i18n="ref.1"></li>
           <li data-i18n="ref.2"></li>
           <li data-i18n="ref.3"></li>
+          <li data-i18n="ref.4"></li>
+          <li data-i18n="ref.5"></li>
+          <li data-i18n="ref.6"></li>
+          <li data-i18n="ref.7"></li>
+          <li data-i18n="ref.8"></li>
         </ol>
       </div>
     </div>

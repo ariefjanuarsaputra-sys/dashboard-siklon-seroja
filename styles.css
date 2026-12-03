@@ -360,7 +360,45 @@ section[id], header[id] { scroll-margin-top: 76px; }
 .phase-cta { margin-top: auto; padding-top: 13px; font: 700 11px 'JetBrains Mono', monospace; color: var(--pc); opacity: 0; transform: translateY(5px); transition: all .25s; }
 .phase-card:hover .phase-cta, .phase-card:focus-visible .phase-cta { opacity: 1; transform: none; }
 
-/* ─── 05 · kesimpulan & referensi ─── */
+/* ─── 05 · dampak bencana ─── */
+.impact-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 16px; }
+.impact-kpi { position: relative; overflow: hidden; background: linear-gradient(135deg, color-mix(in srgb, var(--c) 8%, var(--bg-surface)), var(--bg-surface) 62%); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px 16px 14px 18px; box-shadow: var(--shadow-card); }
+.impact-kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--c); }
+.impact-kpi-v { display: block; font: 700 clamp(1.45rem, 2.3vw, 1.95rem)/1.05 'JetBrains Mono', monospace; letter-spacing: -.03em; color: var(--c); }
+.impact-kpi-v small { font-size: .52em; font-weight: 600; color: var(--text-muted); letter-spacing: 0; }
+.impact-kpi-k { display: block; margin-top: 7px; font: 700 9.5px 'JetBrains Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); line-height: 1.45; }
+
+.impact-tabs-panel { margin-top: 16px; overflow: hidden; }
+.impact-tab-list { display: flex; border-bottom: 1px solid var(--border-subtle); background: var(--bg-elev); }
+.impact-tab-btn { flex: 1; display: flex; align-items: center; justify-content: center; gap: 9px; border: 0; background: transparent; color: var(--text-secondary); font: 700 12.5px 'Plus Jakarta Sans', sans-serif; padding: 15px 12px; cursor: pointer; position: relative; transition: color .2s; }
+.impact-tab-btn:hover { color: var(--text-primary); }
+.impact-tab-btn.active { color: var(--accent-primary); background: var(--bg-surface); }
+.impact-tab-btn.active::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--accent-primary); }
+.impact-tab-btn.active .tab-num { background: var(--accent-primary); border-color: var(--accent-primary); color: #04121F; }
+[data-theme="light"] .impact-tab-btn.active .tab-num { color: #FFF; }
+.impact-tab-panel { display: none; padding: clamp(1.1rem, 2.4vw, 1.5rem); }
+.impact-tab-panel.active { display: block; animation: tabin .3s ease; }
+.impact-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+.impact-card-head h3 { font-size: 15px; font-weight: 800; letter-spacing: -.01em; }
+.impact-card-head p { margin-top: 4px; font-size: 11.5px; line-height: 1.55; color: var(--text-secondary); max-width: 720px; }
+.impact-chip { flex: none; font: 700 9px 'JetBrains Mono', monospace; letter-spacing: .08em; color: var(--c); border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); background: color-mix(in srgb, var(--c) 9%, transparent); padding: 5px 10px; border-radius: 14px; white-space: nowrap; }
+.impact-tbl { min-width: 720px; font-size: 11.5px; }
+.impact-tbl th, .impact-tbl td { padding: 8px 11px; }
+.impact-tbl--num th:not(:first-child), .impact-tbl--num td:not(:first-child) { text-align: right; }
+.impact-tbl--rain { min-width: 820px; }
+.impact-tbl--rain td:nth-child(2) { white-space: nowrap; }
+.impact-tbl tbody tr.is-top td { background: color-mix(in srgb, var(--accent-alert) 5%, transparent); }
+.impact-tbl tbody tr.is-top td:first-child { box-shadow: inset 3px 0 0 var(--accent-alert); }
+.impact-tbl tbody tr.is-top td:first-child b { color: var(--accent-alert); }
+.impact-tbl tbody tr.is-total td { background: var(--bg-elev); border-top: 1px solid var(--border-strong); color: var(--text-primary); font-weight: 700; }
+.impact-src { margin-top: 9px; font-size: 10.5px; line-height: 1.55; color: var(--text-muted); }
+
+.impact-notes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+.impact-note { display: flex; align-items: flex-start; gap: 9px; padding: 13px 15px; background: var(--bg-elev); border: 1px solid var(--border-subtle); border-radius: 12px; }
+.impact-note-ico { display: inline-flex; align-items: center; justify-content: center; width: 19px; height: 19px; flex: none; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent-amber) 45%, transparent); background: color-mix(in srgb, var(--accent-amber) 10%, transparent); color: var(--accent-amber); font: 700 10px 'JetBrains Mono', monospace; }
+.impact-note p { font-size: 11px; line-height: 1.6; color: var(--text-secondary); }
+
+/* ─── 06 · kesimpulan & referensi ─── */
 .concl-list { list-style: none; counter-reset: concl; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; margin-bottom: 18px; }
 .concl-list li { counter-increment: concl; position: relative; padding: 22px 20px 20px; font-size: 13px; line-height: 1.75; color: var(--text-secondary); }
 .concl-list li::before { content: counter(concl, decimal-leading-zero); display: block; font: 700 22px 'JetBrains Mono', monospace; color: var(--accent-primary); margin-bottom: 10px; }
@@ -410,6 +448,7 @@ footer p { font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
 @media (max-width: 1180px) {
   .cockpit { grid-template-columns: minmax(0, 1fr) 300px; }
   .param-mini-grid { grid-template-columns: repeat(3, 1fr); }
+  .impact-kpis { grid-template-columns: repeat(3, 1fr); }
   .brand-badge { display: none; }
 }
 @media (max-width: 1023px) {
@@ -420,13 +459,14 @@ footer p { font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
   .nav-burger { display: flex; }
   .nav-inner { gap: 10px; }
   .nav-actions { margin-left: auto; }
-  .cockpit { grid-template-columns: 1fr; grid-template-areas: "map" "telem" "ctrl"; grid-template-rows: auto; }
+  .cockpit { grid-template-columns: 1fr; grid-template-areas: "ctrl" "map" "telem"; grid-template-rows: auto; }
   .map-wrap { max-height: none; }
   .t1-grid { grid-template-columns: 1fr; }
   .stepper { grid-template-columns: 1fr; gap: 10px; }
   .step:not(:last-child)::after { content: '↓'; right: auto; left: 24px; top: auto; bottom: -13px; }
   .formula-grid { grid-template-columns: 1fr; }
   .phase-track { grid-template-columns: repeat(2, 1fr); }
+  .impact-notes { grid-template-columns: 1fr; }
   .concl-list { grid-template-columns: 1fr; }
   .hero-kpis { grid-template-columns: repeat(2, 1fr); max-width: 560px; }
   .hero { min-height: auto; }
@@ -446,6 +486,13 @@ footer p { font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
   .tab-btn { font-size: 10.5px; padding: 12px 6px; gap: 6px; }
   .tab-num { display: none; }
   .param-mini-grid { grid-template-columns: repeat(2, 1fr); }
+  .impact-kpis { grid-template-columns: repeat(2, 1fr); }
+  .impact-kpi:last-child { grid-column: 1 / -1; }
+  .impact-tab-btn { font-size: 10.5px; padding: 12px 6px; gap: 6px; }
+  .impact-tab-btn .tab-num { display: inline-flex; }
+  .impact-tab-panel { padding: 14px; }
+  .impact-card-head { flex-direction: column; gap: 8px; }
+  .impact-tbl { min-width: 640px; }
   .phase-track { grid-template-columns: 1fr; }
   .map-glass { width: 210px; right: 8px; bottom: 38px; padding: 8px 9px; font-size: 8.5px; }
   .cb-legend { display: none; }

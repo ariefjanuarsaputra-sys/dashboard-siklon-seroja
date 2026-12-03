@@ -233,7 +233,7 @@ function bindUI() {
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) $$('.nav-link').forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + e.target.id));
   }), { rootMargin: '-40% 0px -55% 0px' });
-  ['beranda', 'metode', 'peta', 'deret-waktu', 'kesimpulan'].forEach(id => spy.observe(document.getElementById(id)));
+  ['beranda', 'metode', 'peta', 'deret-waktu', 'dampak', 'kesimpulan'].forEach(id => spy.observe(document.getElementById(id)));
 
   const ro = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
@@ -252,6 +252,12 @@ function bindUI() {
   $$('.tab-btn').forEach(b => b.addEventListener('click', () => {
     $$('.tab-btn').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
     $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === b.dataset.tab));
+  }));
+
+  // tab dampak (lingkup terpisah agar tidak bentrok dengan tab metode)
+  $$('.impact-tab-btn').forEach(b => b.addEventListener('click', () => {
+    $$('.impact-tab-btn').forEach(x => { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b); });
+    $$('.impact-tab-panel').forEach(p => p.classList.toggle('active', p.id === b.dataset.tab));
   }));
 
   // pill parameter
