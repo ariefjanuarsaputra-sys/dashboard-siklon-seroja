@@ -142,7 +142,11 @@ window.I18N = (() => {
       'gloss.ph': 'Cari simbol / istilah…', 'gloss.all': 'Semua', 'gloss.sym': 'Simbol & Satuan', 'gloss.term': 'Istilah', 'gloss.data': 'Data & Metode',
       'gloss.eg': 'Di situs ini:', 'gloss.empty': 'Tidak ada entri yang cocok.', 'gloss.close': 'Tutup',
       'gloss.foot': 'DISUSUN UNTUK PEMBACA AWAM · GEOFISIKA DAN METEOROLOGI IPB',
-      'gloss.hint': 'Ada simbol yang asing? Buka Glosarium Awam'
+      'gloss.hint': 'Ada simbol yang asing? Buka Glosarium Awam',
+      'team.h': 'Tim Kami — Kelompok 4',
+      'team.p': 'Sembilan mahasiswa Geofisika & Meteorologi IPB University di balik dashboard analisis Siklon Tropis Seroja ini.',
+      'team.back': 'Baris belakang', 'team.front': 'Baris depan',
+      'team.note': 'Arahkan kursor ke titik pada foto untuk melihat nama tiap anggota.'
     },
     en: {
       'nav.summary': 'Overview', 'nav.method': 'Methods', 'nav.map': 'Map', 'nav.series': 'Time Series', 'nav.impact': 'Impact', 'nav.concl': 'Conclusions',
@@ -285,7 +289,11 @@ window.I18N = (() => {
       'gloss.ph': 'Search symbol / term…', 'gloss.all': 'All', 'gloss.sym': 'Symbols & Units', 'gloss.term': 'Terms', 'gloss.data': 'Data & Methods',
       'gloss.eg': 'On this site:', 'gloss.empty': 'No matching entries.', 'gloss.close': 'Close',
       'gloss.foot': 'WRITTEN FOR NON-SPECIALIST READERS · GEOPHYSICS & METEOROLOGY IPB',
-      'gloss.hint': 'Unfamiliar symbol? Open the Plain-Language Glossary'
+      'gloss.hint': 'Unfamiliar symbol? Open the Plain-Language Glossary',
+      'team.h': 'Our Team — Group 4',
+      'team.p': 'The nine Geophysics & Meteorology IPB University students behind this Tropical Cyclone Seroja analysis dashboard.',
+      'team.back': 'Back row', 'team.front': 'Front row',
+      'team.note': 'Hover the dots on the photo to see each member’s name.'
     }
   };
 
